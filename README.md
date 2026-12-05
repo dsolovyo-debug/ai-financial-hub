@@ -27,4 +27,4 @@ This repo is an AI Collaboration Hub project (Claude + Gemini). The hub's Drive 
 1. Gemini drops a new build in Drive `01 Code` as `YYYY-MM-DD_AI_Financial_Hub_vX.Y.Z_index.html` (bump `app-version`).
 2. Claude's hub run checks it (`python3 .github/scripts/check_web.py`, browser smoke test) and commits straight to `main`. Pages publishes the site; the Android workflow builds and uploads to Play internal testing.
 
-Rules: no force-pushes, no branch or repo deletion, no secrets, no personal financial data or documents in this repo. The upload key and the Play service account live only in repo secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`).
+Rules: no force-pushes, no branch or repo deletion, no secrets, no personal financial data or documents in this repo. The upload key and the Play service account live only in repo secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, and `GDRIVE_SERVICE_ACCOUNT_JSON` = the github-drive-reader service account, which has account-wide release permissions in Play Console).

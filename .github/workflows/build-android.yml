@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-      PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+      PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v4
 
