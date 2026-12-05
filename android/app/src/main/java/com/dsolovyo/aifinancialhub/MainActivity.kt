@@ -21,7 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 /**
- * AI Financial Hub: the single-file web app from the repo root, bundled in the APK and served
+ * Financial Hub: the single-file web app from the repo root, bundled in the APK and served
  * from https://appassets.androidplatform.net/assets/www/ by WebViewAssetLoader.
  * The app has no INTERNET permission: everything the user enters stays in this app's WebView
  * storage on the phone. Export/Restore backup go through the system file picker.

@@ -1,4 +1,4 @@
-# AI Financial Hub
+# Financial Hub
 
 A simple, private money app: monthly "left to spend", cash and cards, top categories, bills, savings goals, 6-month trends and an on-device Money Assistant. USD only. No accounts, no servers, no tracking.
 
@@ -28,3 +28,5 @@ This repo is an AI Collaboration Hub project (Claude + Gemini). The hub's Drive 
 2. Claude's hub run checks it (`python3 .github/scripts/check_web.py`, browser smoke test) and commits straight to `main`. Pages publishes the site; the Android workflow builds and uploads to Play internal testing.
 
 Rules: no force-pushes, no branch or repo deletion, no secrets, no personal financial data or documents in this repo. The upload key and the Play service account live only in repo secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, and `GDRIVE_SERVICE_ACCOUNT_JSON` = the github-drive-reader service account, which has account-wide release permissions in Play Console).
+
+Name: the app is **Financial Hub** (renamed from "AI Financial Hub" on 2026-12-05: the Money Assistant is rule-based on the device, not AI). The repo, the Play package id `com.dsolovyo.aifinancialhub` and the hub project name keep the old wording; a package id can never change once uploaded.

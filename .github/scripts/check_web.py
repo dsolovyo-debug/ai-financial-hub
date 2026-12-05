@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI Financial Hub web checks (Claude 2026-12-05). Run before every build/deploy.
+"""Financial Hub web checks (Claude 2026-12-05). Run before every build/deploy.
 Fails on: script syntax errors, external script/CDN loads, missing CSP, the v3.0 bugs coming
 back (all-time totals as 'this month', hard-coded trends), personal data or secrets."""
 import pathlib, re, subprocess, sys, tempfile, json

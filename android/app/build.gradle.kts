@@ -24,7 +24,7 @@ android {
         targetSdk = 36  // Google Play: new apps must target Android 16 (API 36) since 2026-08-31
         // CI passes -PciVersionCode / -PciVersionName so every build installs as an update.
         versionCode = (project.findProperty("ciVersionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("ciVersionName") as String?) ?: "3.1.0"
+        versionName = (project.findProperty("ciVersionName") as String?) ?: "3.1.1"
     }
 
     sourceSets["main"].assets.srcDir(webOut)

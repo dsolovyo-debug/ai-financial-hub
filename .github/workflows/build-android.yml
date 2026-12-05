@@ -106,7 +106,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: AI Financial Hub Android (build ${{ github.run_number }})
+          name: Financial Hub Android (build ${{ github.run_number }})
           body: |
             Build ${{ github.run_number }}. Debug APK for sideloading; the Play build goes to internal testing.
             The app is fully offline (no internet permission). Your data stays on the phone.

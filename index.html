@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <meta name="app-version" content="3.1.0" />
+  <meta name="app-version" content="3.1.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAD1ElEQVR42u3dvU5UURQF4BlC5wReQx9BfmoHCk2g0EYTYgKVDbUltDZ2JhMTxsbGEnwA4yuMryGxvxZaEWIcOPdyzuL7kinnZmvWbNY5EBivP33WjSDEatfJMzlW/Bcg0CDQINAg0NxfqyOXHEQFWqJROUCgQaBBoBFoSODajrBASzQqBwg0CDQINAINCVzbERZoiUblAIEGgQaBRqAhgWs7wgIt0agcINAg0CDQCDQkcG1HWKAlGpUDBBoEGpbs0KT7eXG+9HvWd3ab/LeO16Y7ToWCHBPs8doTgY4M89fzYs9an+62FOipQMeF+aL4M9enOw6FZIS5z+cWPxRaz/yvFrJiQwe57HmLXjawpQWaKAJNFD9tR1SRtqEJ29BWNEEr2obGoRAEGgQalj0UOhOScya0oUnb0FY0QSvahsahEAQaBunQKjQ5FdqGRuWAiiuHzlHMwfx46fd8fPlO5ygbaO4iyFff216wVQ5hHuA5Ak01IRTqEoHu/tYir6VefYXvYH5887mGqtAVv2xoVI57XzU+HTf9/GSu7arVmcuGRuUAgYZaO7QKrarmVGgbGpUDKq4cOoev7UGdw4ZG5QCBhkE6tAqtquZUaBsalQMqrhw6h6/tQZ3DhkblAIGGITp012CFfvj++dLv+fHmc1sNujPXDQ+F2UG++t7Wgk1o5bhNmPt4DgJdTQiFOjrQdf/mkL7C9+e5ab/Rpda5hnu55UDlGK5qvGj6+dzFLcd9/8637zBnzNXaLQcINAINbXdoJdpcQSXahkblgHorh8ZhrpzGYUOjcoBAwzAdWok2V1CJtqFROaDeyqFxmCuncdjQqBwg0DBMh1aizRVUom1oVA6ot3JoHObKaRw2NCoHCDQM06GVaHMFlWgbmrANbUGbK2dB29A4FIJAg0DD0odCp0JzBZ0KbWjCNrQFba6cBW1D41AIAg2DBLrmP6O4OJr3+o9fHM1vNNds/7TXuWb7pzeaa7K53etck83tyv/spg1NXuWo+zO3ODrraTuf3Wqu2f5JT9v55FZzTTa3etrOW6NR9fu5G600MONocVg21IvDsyJzzfbKhnq2d1JkrslG2VBPNrZayPJo1DVUOUqFuvSHo1SoS384SoW69Iejb+MHjzeb+9bKow+v7jzI13n95e2dB/k6v75/iw9y04GGfxwKQaChSn58lLBAyzMqBwg0CDQINAINCVzbERZoeUblAIEGgQaBRqAhgWs7wgItz6gcINAg0CDQCDQkcG1HWKDlGZUDBBoEGgQagYYEru0IC7Q8o3KAQINAg0Aj0CDQUJnfeYIKzGiHreEAAAAASUVORK5CYII=" />
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAD1ElEQVR42u3dvU5UURQF4BlC5wReQx9BfmoHCk2g0EYTYgKVDbUltDZ2JhMTxsbGEnwA4yuMryGxvxZaEWIcOPdyzuL7kinnZmvWbNY5EBivP33WjSDEatfJMzlW/Bcg0CDQINAg0NxfqyOXHEQFWqJROUCgQaBBoBFoSODajrBASzQqBwg0CDQINAINCVzbERZoiUblAIEGgQaBRqAhgWs7wgIt0agcINAg0CDQCDQkcG1HWKAlGpUDBBoEGpbs0KT7eXG+9HvWd3ab/LeO16Y7ToWCHBPs8doTgY4M89fzYs9an+62FOipQMeF+aL4M9enOw6FZIS5z+cWPxRaz/yvFrJiQwe57HmLXjawpQWaKAJNFD9tR1SRtqEJ29BWNEEr2obGoRAEGgQalj0UOhOScya0oUnb0FY0QSvahsahEAQaBunQKjQ5FdqGRuWAiiuHzlHMwfx46fd8fPlO5ygbaO4iyFff216wVQ5hHuA5Ak01IRTqEoHu/tYir6VefYXvYH5887mGqtAVv2xoVI57XzU+HTf9/GSu7arVmcuGRuUAgYZaO7QKrarmVGgbGpUDKq4cOoev7UGdw4ZG5QCBhkE6tAqtquZUaBsalQMqrhw6h6/tQZ3DhkblAIGGITp012CFfvj++dLv+fHmc1sNujPXDQ+F2UG++t7Wgk1o5bhNmPt4DgJdTQiFOjrQdf/mkL7C9+e5ab/Rpda5hnu55UDlGK5qvGj6+dzFLcd9/8637zBnzNXaLQcINAINbXdoJdpcQSXahkblgHorh8ZhrpzGYUOjcoBAwzAdWok2V1CJtqFROaDeyqFxmCuncdjQqBwg0DBMh1aizRVUom1oVA6ot3JoHObKaRw2NCoHCDQM06GVaHMFlWgbmrANbUGbK2dB29A4FIJAg0DD0odCp0JzBZ0KbWjCNrQFba6cBW1D41AIAg2DBLrmP6O4OJr3+o9fHM1vNNds/7TXuWb7pzeaa7K53etck83tyv/spg1NXuWo+zO3ODrraTuf3Wqu2f5JT9v55FZzTTa3etrOW6NR9fu5G600MONocVg21IvDsyJzzfbKhnq2d1JkrslG2VBPNrZayPJo1DVUOUqFuvSHo1SoS384SoW69Iejb+MHjzeb+9bKow+v7jzI13n95e2dB/k6v75/iw9y04GGfxwKQaChSn58lLBAyzMqBwg0CDQINAINCVzbERZoeUblAIEGgQaBRqAhgWs7wgItz6gcINAg0CDQCDQkcG1HWKDlGZUDBBoEGgQagYYEru0IC7Q8o3KAQINAg0Aj0CDQUJnfeYIKzGiHreEAAAAASUVORK5CYII=" />
-  <title>AI Financial Hub — Simple Personal Money App</title>
+  <title>Financial Hub — Simple Personal Money App</title>
   <style>
     :root {
       --bg-outer: #E8F0EE;
@@ -282,7 +282,7 @@
       <div class="brand">
         <div class="logo"><span></span><span></span><span></span></div>
         <div>
-          <h1>AI Financial Hub</h1>
+          <h1>Financial Hub</h1>
           <p id="hdrSub">December 2026</p>
         </div>
       </div>
@@ -530,7 +530,7 @@
       'Other':           { icon: '📦', color: '#64748B' }
     };
 
-    var APP_VERSION = '3.1.0';
+    var APP_VERSION = '3.1.1';
     function ymd(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
     function curMonth() { return ymd(new Date()).slice(0, 7); }
     // Sample data is generated relative to today so the demo always shows "this month" and 6 months of trends.
@@ -1355,7 +1355,7 @@
           if (!obj || !Array.isArray(obj.transactions)) throw new Error('not a backup');
           state = normalizeState(obj); saveState(); closeModal(); applyAppearance(); renderHome();
           toast('Backup restored (' + state.transactions.length + ' transactions)');
-        } catch (e) { toast('That file is not an AI Financial Hub backup'); }
+        } catch (e) { toast('That file is not an Financial Hub backup'); }
       };
       r.readAsText(f);
     };
