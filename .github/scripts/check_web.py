@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""AI Financial Hub web checks (Claude 2026-12-05). Run before every build/deploy.
+Fails on: script syntax errors, external script/CDN loads, missing CSP, the v3.0 bugs coming
+back (all-time totals as 'this month', hard-coded trends), personal data or secrets."""
+import pathlib, re, subprocess, sys, tempfile, json
+
+root = pathlib.Path(__file__).resolve().parents[2]
+html = (root / "index.html").read_text(encoding="utf-8")
+fails = []
+def check(ok, msg):
+    print(("ok:   " if ok else "FAIL: ") + msg)
+    if not ok: fails.append(msg)
+
+js = "\n".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+    f.write(js)
+r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+check(r.returncode == 0, "inline script parses" + ("" if r.returncode == 0 else ": " + r.stderr[:400]))
+check(not re.search(r"<script[^>]+src=", html), "no external <script src>")
+check(not re.search(r"""(src|href)=["']https?://""", html), "no external src/href (fully offline)")
+check("Content-Security-Policy" in html, "Content-Security-Policy present")
+check("user-scalable=no" not in html, "pinch-zoom allowed")
+check("curMonth()" in html and "monthTrends()" in html, "month-scoped metrics and computed trends")
+check("normalizeState" in html, "imported/stored data is normalised")
+check(re.search(r'name="app-version" content="\d+\.\d+\.\d+"', html) is not None, "app-version meta present")
+check((root / "privacy-policy.html").exists(), "privacy-policy.html exists")
+json.loads((root / "manifest.json").read_text())
+
+pii = re.compile(r"(Dmitry|Solovy|Hamlin|Old Colony|Andrade|Bancolombia|\b\d{3}-\d{2}-\d{4}\b|#\d{10})", re.I)
+secret = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|access-sandbox-|access-production-)")
+for p in root.rglob("*"):
+    if not p.is_file() or ".git" in p.parts or p.suffix.lower() in {".png", ".jpg", ".jar"} or p.name == "check_web.py":
+        continue
+    t = p.read_text(errors="ignore").replace("dsolovyo-debug", "")  # repo owner name is fine
+    if pii.search(t): check(False, f"personal data pattern in {p.relative_to(root)}: {pii.search(t).group(0)}")
+    if secret.search(t): check(False, f"secret pattern in {p.relative_to(root)}")
+bad = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".jks", ".keystore", ".p12", ".pem", ".pfx"}]
+check(not bad, "no keystores/certificates in the repo")
+
+if fails:
+    print(f"\n{len(fails)} check(s) failed."); sys.exit(1)
+print("\nAll web checks passed.")

@@ -1,0 +1,22 @@
+{
+  "name": "AI Financial Hub",
+  "short_name": "Financial Hub",
+  "description": "Simple, clean personal money app for iPhone & mobile browsers (USD).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F9F8",
+  "theme_color": "#0F3D3E",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+name: Check web app
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'index.html', 'privacy-policy.html', 'manifest.json', '.github/scripts/**' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: python3 .github/scripts/check_web.py

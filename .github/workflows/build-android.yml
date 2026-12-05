@@ -1,0 +1,117 @@
+name: Build Android app (APK + Play AAB)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - 'privacy-policy.html'
+      - 'manifest.json'
+      - '.github/workflows/build-android.yml'
+      - '.github/scripts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Web app checks
+        run: python3 .github/scripts/check_web.py
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # No Gradle wrapper is committed, so pin Gradle here (AGP 8.7 needs Gradle 8.9+).
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Restore upload key (if the secrets are set)
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build debug APK and (with key) signed release AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          V=$(grep -oP 'name="app-version" content="\K[0-9.]+' ../index.html)
+          ARGS="-PciVersionCode=$GITHUB_RUN_NUMBER -PciVersionName=$V.$GITHUB_RUN_NUMBER"
+          gradle assembleDebug --no-daemon $ARGS
+          if [ -n "$ANDROID_KEYSTORE_FILE" ]; then
+            gradle bundleRelease --no-daemon $ARGS
+          else
+            echo "::warning::No KEYSTORE_BASE64 secret: Play .aab skipped."
+          fi
+
+      - name: Check the APK has no INTERNET permission and bundles the web app
+        run: |
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          $AAPT dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
+          if grep -q "android.permission.INTERNET" perms.txt; then echo "::error::INTERNET permission found"; exit 1; fi
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q "assets/www/index.html"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-financial-hub-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        if: env.KS_B64 != ''
+        with:
+          name: ai-financial-hub-play-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      # Works once the app exists in Play Console and the service account has access to it.
+      # A never-published app only accepts draft releases, so try "completed" then "draft".
+      - name: Upload to Google Play internal testing
+        id: play
+        if: env.KS_B64 != '' && env.PLAY_SA_JSON != ''
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ env.PLAY_SA_JSON }}
+          packageName: com.dsolovyo.aifinancialhub
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
+
+      - name: Upload to Google Play internal testing (draft)
+        if: steps.play.outcome == 'failure'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ env.PLAY_SA_JSON }}
+          packageName: com.dsolovyo.aifinancialhub
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft
+
+      - name: Publish rolling "latest" release (debug APK for sideloading)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AI Financial Hub Android (build ${{ github.run_number }})
+          body: |
+            Build ${{ github.run_number }}. Debug APK for sideloading; the Play build goes to internal testing.
+            The app is fully offline (no internet permission). Your data stays on the phone.
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: false
+          make_latest: true

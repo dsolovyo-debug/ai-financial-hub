@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AIFinancialHub" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0F3D3E</item>
+        <item name="colorAccent">#10B981</item>
+        <item name="android:windowBackground">#F5F9F8</item>
+    </style>
+</resources>
