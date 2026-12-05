@@ -31,7 +31,7 @@ secret = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|AIza[0-
 for p in root.rglob("*"):
     if not p.is_file() or ".git" in p.parts or p.suffix.lower() in {".png", ".jpg", ".jar"} or p.name == "check_web.py":
         continue
-    t = p.read_text(errors="ignore").replace("dsolovyo-debug", "")  # repo owner name is fine
+    t = p.read_text(errors="ignore").replace("dsolovyo-debug", "").replace("com.dsolovyo", "").replace("com/dsolovyo", "")  # repo owner and package id are fine
     if pii.search(t): check(False, f"personal data pattern in {p.relative_to(root)}: {pii.search(t).group(0)}")
     if secret.search(t): check(False, f"secret pattern in {p.relative_to(root)}")
 bad = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".jks", ".keystore", ".p12", ".pem", ".pfx"}]

@@ -22,7 +22,7 @@ Private by design: no account, no sign-in, no ads, no analytics. The app has no 
 Not financial advice.
 
 **Category:** Finance
-**Contact email:** (Dmitry's developer email)
+**Contact email:** (the Play developer account's contact email)
 **Privacy policy URL:** https://dsolovyo-debug.github.io/ai-financial-hub/privacy-policy.html
 
 ## App content answers
