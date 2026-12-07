@@ -2,6 +2,10 @@ package com.dsolovyo.aifinancialhub
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Color
+import android.util.Base64
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -35,7 +39,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var pendingExport: String? = null
+    private var pendingExport: ByteArray? = null
 
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val cb = filePathCallback
@@ -44,16 +48,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val createDocument = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
+        ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
         val data = pendingExport
         pendingExport = null
         if (uri == null || data == null) return@registerForActivityResult
         try {
-            contentResolver.openOutputStream(uri, "wt")?.use { it.write(data.toByteArray(Charsets.UTF_8)) }
-            Toast.makeText(this, "Backup saved", Toast.LENGTH_SHORT).show()
+            contentResolver.openOutputStream(uri, "wt")?.use { it.write(data) }
+            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Could not save the backup", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Could not save the file", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -61,9 +65,23 @@ class MainActivity : AppCompatActivity() {
     inner class Bridge {
         @JavascriptInterface
         fun saveFile(name: String, content: String) {
+            save(name, content.toByteArray(Charsets.UTF_8), "backup.json")
+        }
+
+        /** Called from the page: window.AndroidBridge.saveDataUrl(name, "data:image/png;base64,..."). */
+        @JavascriptInterface
+        fun saveDataUrl(name: String, dataUrl: String) {
+            val comma = dataUrl.indexOf(',')
+            if (!dataUrl.startsWith("data:") || comma < 0 || !dataUrl.substring(0, comma).endsWith(";base64")) return
+            val bytes = try { Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT) } catch (e: Exception) { return }
+            if (bytes.size > 10_000_000) return
+            save(name, bytes, "image.png")
+        }
+
+        private fun save(name: String, bytes: ByteArray, fallback: String) {
             runOnUiThread {
-                pendingExport = content
-                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "backup.json" }
+                pendingExport = bytes
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { fallback }
                 createDocument.launch(safe)
             }
         }
@@ -74,11 +92,17 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        // Gemini 2026-12-06 (Samsung 3-button nav fix): padding a WebView does not shrink Chromium's
+        // viewport, so the page's bottom bar sat under the navigation buttons. Pad a parent
+        // FrameLayout instead so the WebView itself ends above the system bars.
+        val container = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0F3D3E")) }
         webView = WebView(this)
-        setContentView(webView)
+        container.addView(webView, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(container)
 
-        // Edge-to-edge (required look on Android 15/16): pad the WebView by the system bars.
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+        // Edge-to-edge (required look on Android 15/16): pad the container by the system bars.
+        ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))

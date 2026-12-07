@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <meta name="app-version" content="3.1.1" />
+  <meta name="app-version" content="3.4.1" />
+  <meta name="app-build" content="2026-12-06 21:10 ET" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -65,7 +66,7 @@
       margin: 0 auto;
       background: var(--bg-app);
       position: relative;
-      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 20px 50px rgba(15, 61, 62, 0.14);
     }
     header {
@@ -213,22 +214,47 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-red { background: var(--red-soft); color: var(--red); }
 
-    /* Bottom Navigation */
+    /* Floating Raised Pill Bottom Navigation (Clears Samsung 3-Button Bar & iPhone Home Indicator) */
     nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; pointer-events: none;
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      left: 0; right: 0; z-index: 45; pointer-events: none;
+      padding: 0 12px;
     }
     .bottom-nav-inner {
-      max-width: 430px; margin: 0 auto; pointer-events: auto;
-      background: color-mix(in srgb, var(--surface) 95%, transparent);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+      max-width: 406px; margin: 0 auto; pointer-events: auto;
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(15, 61, 62, 0.18);
+      padding: 7px 8px;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     }
     .nav-btn {
-      border: none; background: transparent; color: var(--text-muted); border-radius: 13px;
-      padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; cursor: pointer;
+      border: none; background: transparent; color: var(--text-muted); border-radius: 15px;
+      min-height: 48px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .nav-btn:active { transform: scale(0.95); }
+    .pro-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: linear-gradient(135deg, #0F3D3E, #059669); color: #FFFFFF; border: none; cursor: pointer;
+    }
+    .review-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #10B981;
+      border-radius: 16px; padding: 11px 13px; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .health-bar {
+      display: flex; width: 100%; height: 9px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface-soft);
+    }
+    .plan-card {
+      border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; background: var(--surface-soft);
+    }
+    .plan-card.best {
+      border-color: #059669; background: color-mix(in srgb, var(--green-soft) 45%, var(--surface));
     }
     .nav-btn.active { background: #0F3D3E; color: #FFFFFF; }
     body.dark .nav-btn.active { background: #10B981; color: #06211B; }
@@ -273,6 +299,56 @@
       font-size: 12px; font-weight: 700; box-shadow: 0 10px 24px rgba(0,0,0,0.22); display: none;
     }
     .toast.show { display: block; }
+
+    /* v3.2.1 Passcode Lock Overlay */
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 95;
+      background: linear-gradient(155deg, #0F3D3E 0%, #0A2526 100%);
+      color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .lock-screen.hidden { display: none !important; }
+    .lock-card {
+      width: 100%; max-width: 340px; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 24px; padding: 24px 20px;
+      backdrop-filter: blur(12px);
+    }
+    .lock-input {
+      width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0,0,0,0.25); color: #FFFFFF; font-size: 20px; font-weight: 800;
+      letter-spacing: 6px; text-align: center; margin-top: 12px;
+    }
+
+    /* v3.3.0 Smooth View Transitions & Onboarding Polish */
+    @keyframes v33FadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view.active { animation: v33FadeUp 0.18s ease-out; }
+    .modal-sheet { animation: v33FadeUp 0.18s ease-out; }
+    .ob-step-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--border); transition: all 0.2s ease; }
+    .ob-dot.active { width: 22px; background: #059669; }
+    .win-preview-canvas { width: 100%; height: auto; border-radius: 18px; display: block; box-shadow: 0 10px 26px rgba(15,61,62,0.22); }
+  </style>
+  <script>
+    // Feature flags (Claude 2026-12-06). Flip only when the feature really works end to end:
+    //  pro:     needs Google Play Billing in the Android app (prices shown must be purchasable)
+    //  aiCoach: needs a deployed, reviewed backend, INTERNET permission, a CSP connect-src entry and
+    //           an updated privacy policy / Data safety form
+    window.FH_FLAGS = { pro: false, aiCoach: false };
+    (function () {
+      var c = document.documentElement.classList;
+      if (!window.FH_FLAGS.pro) c.add('fh-no-pro');
+      if (!window.FH_FLAGS.aiCoach) c.add('fh-no-coach');
+    })();
+  </script>
+  <style>
+    html.fh-no-pro .pro-pill, html.fh-no-pro #v32ProSettingsBtn,
+    html.fh-no-pro [onclick^="openProModal"] { display: none !important; }
+    html.fh-no-coach .seg:has(#v34ModeCloud), html.fh-no-coach #v34CoachBar,
+    html.fh-no-coach [onclick^="v34OpenEndpointModal"] { display: none !important; }
+    .brand .logo { cursor: pointer; }
   </style>
 </head>
 <body>
@@ -280,7 +356,7 @@
     <!-- Compact iPhone Header -->
     <header>
       <div class="brand">
-        <div class="logo"><span></span><span></span><span></span></div>
+        <div class="logo" role="button" tabindex="0" aria-label="About Financial Hub" onclick="openAboutModal()"><span></span><span></span><span></span></div>
         <div>
           <h1>Financial Hub</h1>
           <p id="hdrSub">December 2026</p>
@@ -319,8 +395,17 @@
           <div class="bar-track"><div id="heroBar" class="bar-fill" style="width:63%;background:#34D399"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.85;margin-top:5px;">
             <span id="heroPctLabel">63% of $4,200 budget used</span>
-            <span id="heroSaveLabel" class="num">Est. saved: +$1,600</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span id="heroSaveLabel" class="num">Est. saved: +$1,600</span><button onclick="openMonthlyWinModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer;">🏆 Share Win</button></span>
           </div>
+        </div>
+
+        <!-- Copilot-Style Daily Review Inbox -->
+        <div id="homeReviewBanner" class="review-banner" style="display:none" onclick="openReviewInboxModal()">
+          <div style="min-width:0">
+            <div id="homeReviewTitle" style="font-size:13px;font-weight:800">✨ Transactions to review</div>
+            <div id="homeReviewSub" class="muted" style="font-size:11px;margin-top:1px">Tap to approve or adjust categories in 15 seconds</div>
+          </div>
+          <span class="badge badge-green">Review ›</span>
         </div>
 
         <!-- Card 1: Cash & Cards -->
@@ -418,6 +503,7 @@
             <span class="card-title">Monthly Budget Breakdown</span>
             <button class="card-link" onclick="openEditBudgetsModal()">Edit Limits</button>
           </div>
+          <div id="v32HealthCard" class="stat-box" style="display:flex;flex-direction:column;gap:6px;"></div>
           <div id="budgetDonutWrap" style="display:flex;justify-content:center;"></div>
           <div id="budgetCatList"></div>
         </div>
@@ -428,6 +514,7 @@
             <span class="card-title">Recurring Bills &amp; Subscriptions</span>
             <span id="billsTotalBadge" class="badge"></span>
           </div>
+          <div id="v32SubSavingsCard" class="stat-box" style="display:flex;flex-direction:column;gap:4px;"></div>
           <div id="billsList"></div>
         </div>
 
@@ -454,11 +541,30 @@
       <!-- ==================== TAB 4: ASSISTANT ==================== -->
       <section id="view-assistant" class="view">
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
-            <div class="tx-ico" style="background:#0F3D3E;color:#fff;">🤖</div>
-            <div>
-              <div class="card-title">Money Assistant</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">Ask plain-English questions about your month</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="tx-ico" style="background:#0F3D3E;color:#fff;">🤖</div>
+              <div>
+                <div class="card-title">Money Assistant</div>
+                <div id="v34AssistSub" style="font-size:11px;color:var(--text-muted);">Free On-Device · Instant &amp; Unlimited</div>
+              </div>
+            </div>
+            <button class="pro-pill" onclick="openProModal()">+$1/mo AI</button>
+          </div>
+          <div class="seg">
+            <button id="v34ModeLocal" class="active" onclick="v34SetAssistMode('local')">⚡ On-Device (Free)</button>
+            <button id="v34ModeCloud" onclick="v34SetAssistMode('coach')">✨ AI Coach (+$1/mo)</button>
+          </div>
+          <div id="v34CoachBar" class="stat-box" style="display:none;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span id="v34QuotaText" style="font-size:11.5px;font-weight:800;">5 / 5 left today · 75 / 75 this month</span>
+              <button class="card-link" style="font-size:11px;" onclick="v34ShowPayloadModal()">🛡️ Privacy Payload</button>
+            </div>
+            <div class="bar-track-soft" style="margin-top:0;"><div id="v34QuotaBar" class="bar-fill" style="width:100%;background:#10B981;"></div></div>
+            <div class="chips">
+              <button class="chip" onclick="v34AskCoach('Where can I realistically cut $200 this month?')">✂️ Cut $200/mo</button>
+              <button class="chip" onclick="v34AskCoach('Build a fast payoff plan for my credit cards')">💳 Card payoff plan</button>
+              <button class="chip" onclick="v34AskCoach('How do I reach a 25% savings rate?')">📈 Reach 25% savings</button>
             </div>
           </div>
           <div class="chips">
@@ -510,6 +616,19 @@
     </div>
   </div>
 
+
+  <!-- v3.2.1 App Passcode Lock Screen -->
+  <div id="v321LockScreen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-label="App Passcode Lock">
+    <div class="lock-card">
+      <div style="font-size:32px;margin-bottom:6px;">🔒</div>
+      <h2 style="margin:0;font-size:18px;font-weight:800;">Financial Hub Locked</h2>
+      <p style="margin:6px 0 0 0;font-size:12px;opacity:0.82;">Enter your passcode to unlock your financial data.</p>
+      <input id="v321PinInput" class="lock-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')v321TryUnlock()" />
+      <div id="v321PinErr" style="min-height:18px;font-size:11.5px;color:#FCA5A5;margin-top:6px;font-weight:700;"></div>
+      <button class="btn btn-primary" style="margin-top:8px;background:#10B981;color:#06211B;" onclick="v321TryUnlock()">Unlock</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
@@ -530,7 +649,8 @@
       'Other':           { icon: '📦', color: '#64748B' }
     };
 
-    var APP_VERSION = '3.1.1';
+    var APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+    var APP_BUILD = (document.querySelector('meta[name="app-build"]') || {}).content || '';
     function ymd(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
     function curMonth() { return ymd(new Date()).slice(0, 7); }
     // Sample data is generated relative to today so the demo always shows "this month" and 6 months of trends.
@@ -1271,6 +1391,21 @@
         '</div>');
     };
 
+    window.openAboutModal = function() {
+      var parts = String(APP_BUILD).split(' ');
+      var shell = window.AndroidBridge ? 'Android app (offline, no internet permission)' : 'Web app (GitHub Pages)';
+      openModal('About Financial Hub',
+        '<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">' +
+          '<div class="stat-box"><div class="stat-k">Version</div><div class="stat-v num">' + esc(APP_VERSION) + '</div></div>' +
+          '<div class="grid-2">' +
+            '<div class="stat-box"><div class="stat-k">Build date</div><div class="stat-v num" style="font-size:14px">' + esc(parts[0] || '-') + '</div></div>' +
+            '<div class="stat-box"><div class="stat-k">Build / deploy time</div><div class="stat-v num" style="font-size:14px">' + esc(parts.slice(1).join(' ') || '-') + '</div></div>' +
+          '</div>' +
+          '<div class="muted">' + esc(shell) + '. Your data stays on this device.</div>' +
+          '<div class="muted"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></div>' +
+        '</div>');
+    };
+
     // RFC-4180-ish CSV parser (quoted fields, commas and quotes inside quotes).
     function parseCsv(text) {
       var rows = [], row = [], f = '', q = false;
@@ -1385,5 +1520,967 @@
     }
   })();
   </script>
+
+  <script>
+  // === Financial Hub v3.2.0: Review Inbox, Subscription Savings Finder, 50/30/20 Health Meter & Pro Paywall Preview ===
+  (function() {
+    var V32_REVIEW_KEY = 'fh_v32_reviewed_ids';
+    var V32_CANCEL_KEY = 'fh_v32_cancel_bills';
+    var V32_PRO_KEY = 'fh_v32_pro_preview';
+
+    function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+    function sSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function usdFmt(n, d) { var v = Number(n) || 0; return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+
+    var reviewed = sLoad(V32_REVIEW_KEY, {});
+    var cancelFlags = sLoad(V32_CANCEL_KEY, {});
+    var proPreview = !!sLoad(V32_PRO_KEY, false);
+
+    function getStateSnap() {
+      try {
+        var raw = localStorage.getItem('afh_v3_consumer_state');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function currentMonthStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function getUnreviewed(st) {
+      if (!st || !Array.isArray(st.transactions)) return [];
+      var cm = currentMonthStr();
+      return st.transactions.filter(function(t) {
+        return String(t.date || '').slice(0, 7) === cm && !reviewed[t.id];
+      }).slice(0, 8);
+    }
+
+    // 1. Render Copilot-Style "To Review" Banner on Home
+    function renderV32Home() {
+      var st = getStateSnap();
+      var banner = document.getElementById('homeReviewBanner');
+      if (!banner || !st) return;
+      var list = getUnreviewed(st);
+      if (!list.length) {
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'flex';
+      var tEl = document.getElementById('homeReviewTitle');
+      if (tEl) tEl.textContent = '✨ ' + list.length + ' transaction' + (list.length === 1 ? '' : 's') + ' to review';
+    }
+
+    window.openReviewInboxModal = function() {
+      var st = getStateSnap();
+      var list = getUnreviewed(st);
+      if (!list.length) {
+        if (typeof openModal === 'function') {
+          openModal('✨ All Caught Up!', '<div class="stat-box" style="text-align:center;padding:18px;font-size:13px;"><strong>Nice work!</strong><br/><span class="muted">Every transaction this month has been reviewed.</span></div>');
+        }
+        return;
+      }
+      var rows = list.map(function(t) {
+        var isPos = Number(t.amount) >= 0;
+        return '<div class="tx-row">' +
+          '<div class="tx-main">' +
+            '<div class="tx-name">' + escH(t.merchant) + '</div>' +
+            '<div class="tx-meta">' + escH(t.category) + ' · ' + escH(t.date) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<strong class="num ' + (isPos ? 'green' : '') + '">' + (isPos ? '+' : '') + usdFmt(t.amount, 2) + '</strong>' +
+            '<button class="chip active" style="padding:4px 9px;font-size:11px;" onclick="v32ApproveTx(\'' + escH(t.id) + '\')">✓</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="muted" style="font-size:12px;">Quick 15-second check-in: tap ✓ to approve each recent transaction.</div>' +
+          '<div>' + rows + '</div>' +
+          '<button class="btn btn-primary" onclick="v32ApproveAll()">✓ Approve All (' + list.length + ')</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('✨ Review Recent Transactions', body);
+    };
+
+    window.v32ApproveTx = function(id) {
+      reviewed[id] = 1; sSave(V32_REVIEW_KEY, reviewed);
+      renderV32Home(); openReviewInboxModal();
+    };
+    window.v32ApproveAll = function() {
+      var st = getStateSnap();
+      getUnreviewed(st).forEach(function(t) { reviewed[t.id] = 1; });
+      sSave(V32_REVIEW_KEY, reviewed);
+      renderV32Home();
+      if (typeof closeModal === 'function') closeModal();
+    };
+
+    // 2. Render 50/30/20 Health Meter & Rocket Money Subscription Savings Finder
+    function renderV32BudgetExtras() {
+      var st = getStateSnap();
+      if (!st) return;
+      var cm = currentMonthStr();
+      var inc = 0, needs = 0, wants = 0;
+      (st.transactions || []).forEach(function(t) {
+        if (String(t.date || '').slice(0, 7) !== cm) return;
+        var a = Number(t.amount) || 0;
+        if (a >= 0) inc += a;
+        else {
+          var abs = Math.abs(a);
+          if (/Bills|Housing|Groceries|Health/i.test(t.category || '')) needs += abs;
+          else wants += abs;
+        }
+      });
+      var saved = Math.max(0, inc - needs - wants);
+      var denom = Math.max(1, inc || (needs + wants));
+      var pN = Math.round((needs / denom) * 100);
+      var pW = Math.round((wants / denom) * 100);
+      var pS = Math.max(0, 100 - pN - pW);
+      var hEl = document.getElementById('v32HealthCard');
+      if (hEl) {
+        hEl.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:12px;font-weight:800;">50 / 30 / 20 Health Split</span>' +
+            '<span class="badge ' + (pS >= 20 ? 'badge-green' : 'badge-amber') + '">' + (pS >= 20 ? 'On Track' : 'Watch Wants') + '</span>' +
+          '</div>' +
+          '<div class="health-bar">' +
+            '<div style="width:' + pN + '%;background:#0F766E"></div>' +
+            '<div style="width:' + pW + '%;background:#F59E0B"></div>' +
+            '<div style="width:' + pS + '%;background:#10B981"></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:10.5px;" class="muted">' +
+            '<span>Needs <strong>' + pN + '%</strong></span>' +
+            '<span>Wants <strong>' + pW + '%</strong></span>' +
+            '<span>Savings <strong class="green">' + pS + '%</strong></span>' +
+          '</div>';
+      }
+
+      // Subscription Savings Finder
+      var subEl = document.getElementById('v32SubSavingsCard');
+      var bills = st.bills || [];
+      var annualTotal = bills.reduce(function(s, b) { return s + (Number(b.amount) || 0) * 12; }, 0);
+      var flaggedAnnual = bills.filter(function(b) { return !!cancelFlags[b.id]; }).reduce(function(s, b) { return s + (Number(b.amount) || 0) * 12; }, 0);
+      if (subEl) {
+        subEl.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><div style="font-size:12px;font-weight:800;">✂️ Subscription Savings Finder</div>' +
+            '<div class="muted" style="font-size:11px;">Recurring run rate: <strong class="num">' + usdFmt(annualTotal) + '/yr</strong></div></div>' +
+            '<button class="pro-pill" onclick="openV32SubAuditModal()">Audit ›</button>' +
+          '</div>' +
+          (flaggedAnnual > 0 ? '<div class="green" style="font-size:11.5px;font-weight:800;margin-top:2px;">Potential savings flagged: +' + usdFmt(flaggedAnnual) + '/yr</div>' : '');
+      }
+    }
+
+    window.openV32SubAuditModal = function() {
+      var st = getStateSnap();
+      var bills = (st && st.bills) || [];
+      var flaggedAnnual = bills.filter(function(b) { return !!cancelFlags[b.id]; }).reduce(function(s, b) { return s + (Number(b.amount) || 0) * 12; }, 0);
+      var rows = bills.map(function(b) {
+        var fl = !!cancelFlags[b.id];
+        return '<div class="tx-row">' +
+          '<div class="tx-main"><div class="tx-name">' + escH(b.name) + '</div><div class="tx-meta num">' + usdFmt(b.amount, 2) + '/mo · ' + usdFmt(b.amount * 12) + '/yr</div></div>' +
+          '<button class="chip ' + (fl ? 'active' : '') + '" style="padding:5px 10px;font-size:11px;" onclick="v32ToggleCancel(\'' + escH(b.id) + '\')">' + (fl ? '✂️ Flagged' : 'Keep') + '</button>' +
+        '</div>';
+      }).join('');
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="stat-box"><div class="stat-k">Potential Annual Savings</div><div class="stat-v green num">+' + usdFmt(flaggedAnnual) + '/yr</div><div class="stat-s">Tap any recurring bill you want to trim or cancel</div></div>' +
+          '<div>' + rows + '</div>' +
+          '<button class="btn btn-soft" onclick="openProModal()">⭐ See Financial Hub Pro</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('✂️ Subscription Savings Finder', body);
+    };
+
+    window.v32ToggleCancel = function(id) {
+      cancelFlags[id] = !cancelFlags[id]; sSave(V32_CANCEL_KEY, cancelFlags);
+      renderV32BudgetExtras(); openV32SubAuditModal();
+    };
+
+    // 3. Commercial Free vs. Pro Paywall Preview Modal
+    window.openProModal = function() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:11px;">' +
+          '<div class="stat-box" style="background:linear-gradient(135deg,#0F3D3E,#0F766E);color:#fff;border:none;">' +
+            '<div style="font-size:11px;opacity:0.85;font-weight:700;">100% OFFLINE · ZERO BANK LOGINS</div>' +
+            '<div style="font-size:17px;font-weight:800;margin-top:2px;">Financial Hub Pro</div>' +
+            '<div style="font-size:11.5px;opacity:0.9;margin-top:3px;">All the calm clarity of $100/yr finance apps — without ever handing over your bank passwords.</div>' +
+          '</div>' +
+          '<div style="font-size:12px;display:flex;flex-direction:column;gap:5px;">' +
+            '<div>✅ <strong>Subscription Leak Finder</strong> &amp; annual savings tracker</div>' +
+            '<div>✅ <strong>Unlimited Savings Goals</strong> &amp; 50/30/20 Health Coaching</div>' +
+            '<div>✅ <strong>Smart Bank CSV Auto-Categorizer</strong> &amp; custom rules</div>' +
+            '<div>✅ <strong>Multi-Year Trends</strong> &amp; encrypted offline backups</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="plan-card"><div style="font-size:11px;font-weight:700;" class="muted">Monthly</div><div style="font-size:18px;font-weight:800;">$3.99</div><div style="font-size:10px;" class="muted">Cancel anytime</div></div>' +
+            '<div class="plan-card best"><div style="font-size:11px;font-weight:800;" class="green">Annual · Save 37%</div><div style="font-size:18px;font-weight:800;">$29.99<span style="font-size:11px;font-weight:600">/yr</span></div><div style="font-size:10px;" class="muted">14-day free trial</div></div>' +
+          '</div>' +
+          '<div class="plan-card" style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><div style="font-size:12px;font-weight:800;">Lifetime Offline Pro</div><div style="font-size:10.5px;" class="muted">Core Pro forever · Optional +$1/mo AI add-on</div></div>' +
+            '<strong style="font-size:15px;">$79.99</strong>' +
+          '</div>' +
+          '<div class="plan-card best" style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><div style="font-size:12px;font-weight:800;">✨ Pro + AI Money Coach</div><div style="font-size:10.5px;" class="muted">+$1/mo · 5 AI questions/day (75/mo) · Anonymized only</div></div>' +
+            '<strong style="font-size:14px;">$4.99/mo · $39.99/yr</strong>' +
+          '</div>' +
+          '<button class="btn btn-primary" onclick="v32ToggleProPreview()">' + (proPreview ? '✓ Pro Preview Active (Tap to Reset)' : 'Start 14-Day Free Trial (Preview)') + '</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('⭐ Upgrade to Financial Hub Pro', body);
+    };
+
+    window.v32ToggleProPreview = function() {
+      proPreview = !proPreview; sSave(V32_PRO_KEY, proPreview);
+      openProModal();
+    };
+
+    // Hook into Settings modal to add ⭐ Financial Hub Pro button cleanly
+    var origSettings = window.openSettingsModal;
+    if (typeof origSettings === 'function') {
+      window.openSettingsModal = function() {
+        origSettings();
+        var mb = document.getElementById('modalBody');
+        if (mb && !document.getElementById('v32ProSettingsBtn')) {
+          var div = document.createElement('div');
+          div.style.marginBottom = '10px';
+          div.innerHTML = '<button id="v32ProSettingsBtn" class="btn btn-primary" onclick="openProModal()">⭐ Financial Hub Pro ' + (proPreview ? '(Preview Active)' : '· Free vs. Pro') + '</button>';
+          mb.insertBefore(div, mb.firstChild);
+        }
+      };
+    }
+
+    // Hook into switchTab & switchBudgetSub so v3.2 cards always stay fresh
+    var origSwitchTab = window.switchTab;
+    if (typeof origSwitchTab === 'function') {
+      window.switchTab = function(t) {
+        origSwitchTab(t);
+        if (t === 'home') renderV32Home();
+        if (t === 'budget') renderV32BudgetExtras();
+      };
+    }
+    var origBudgetSub = window.switchBudgetSub;
+    if (typeof origBudgetSub === 'function') {
+      window.switchBudgetSub = function(s) {
+        origBudgetSub(s);
+        renderV32BudgetExtras();
+      };
+    }
+
+    setTimeout(function() {
+      renderV32Home();
+      renderV32BudgetExtras();
+    }, 80);
+  })();
+  </script>
+
+
+  <script>
+  // === Financial Hub v3.2.1: Offline Security, Passcode Lock & AES-256-GCM Encrypted Backups ===
+  (function() {
+    var PIN_KEY = 'fh_v321_pin_record';
+    var AUTOLOCK_KEY = 'fh_v321_autolock';
+    var STATE_KEY = 'afh_v3_consumer_state';
+
+    function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+    function sSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function hasCrypto() { return typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.getRandomValues === 'function'; }
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    function toB64(bytes) {
+      var bin = ''; bytes.forEach(function(b) { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function fromB64(str) {
+      var bin = atob(str), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function hashPin(pin, saltHex) {
+      var data = new TextEncoder().encode(saltHex + ':' + pin);
+      if (hasCrypto()) {
+        var digest = await crypto.subtle.digest('SHA-256', data);
+        return toHex(digest);
+      }
+      // Fallback non-empty hash if subtle is unavailable in insecure context
+      var h = 2166136261;
+      for (var i = 0; i < data.length; i++) { h ^= data[i]; h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function showLockScreen() {
+      var rec = sLoad(PIN_KEY, null);
+      if (!rec) return;
+      var el = document.getElementById('v321LockScreen');
+      var inp = document.getElementById('v321PinInput');
+      var err = document.getElementById('v321PinErr');
+      if (err) err.textContent = '';
+      if (inp) inp.value = '';
+      if (el) el.classList.remove('hidden');
+      setTimeout(function() { if (inp) inp.focus(); }, 60);
+    }
+
+    window.v321LockNow = function() {
+      if (!sLoad(PIN_KEY, null)) {
+        openSecurityModal();
+        return;
+      }
+      if (typeof closeModal === 'function') closeModal();
+      showLockScreen();
+    };
+
+    window.v321TryUnlock = async function() {
+      var rec = sLoad(PIN_KEY, null);
+      var inp = document.getElementById('v321PinInput');
+      var err = document.getElementById('v321PinErr');
+      if (!rec || !inp) return;
+      var h = await hashPin(String(inp.value || '').trim(), rec.salt);
+      if (h === rec.hash) {
+        document.getElementById('v321LockScreen').classList.add('hidden');
+        inp.value = '';
+      } else {
+        if (err) err.textContent = 'Incorrect passcode. Try again.';
+        inp.value = '';
+      }
+    };
+
+    // AES-256-GCM Encrypted Backup Export (.fhvault)
+    async function deriveKey(passphrase, salt) {
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: salt, iterations: 120000, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    window.v321ExportEncrypted = async function() {
+      if (!hasCrypto()) { alertFallback('Encrypted export requires a secure browser context (HTTPS / Android app).'); return; }
+      var pass = String((document.getElementById('v321VaultPass') || {}).value || '').trim();
+      if (pass.length < 6) { alertFallback('Enter a backup passphrase of at least 6 characters.'); return; }
+      var rawState = localStorage.getItem(STATE_KEY) || '{}';
+      var salt = crypto.getRandomValues(new Uint8Array(16));
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var key = await deriveKey(pass, salt);
+      var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(rawState));
+      var vault = JSON.stringify({
+        format: 'financial-hub-encrypted-vault-v1',
+        kdf: 'PBKDF2-SHA256-120000',
+        cipher: 'AES-256-GCM',
+        salt: toB64(salt),
+        iv: toB64(iv),
+        ciphertext: toB64(new Uint8Array(ct))
+      }, null, 2);
+      var fname = 'financial_hub_encrypted_' + new Date().toISOString().slice(0, 10) + '.fhvault.json';
+      if (window.AndroidBridge && AndroidBridge.saveFile) {
+        AndroidBridge.saveFile(fname, vault);
+      } else {
+        var blob = new Blob([vault], { type: 'application/json' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      }
+      alertFallback('AES-256 encrypted backup saved!');
+    };
+
+    window.v321ImportEncrypted = function(ev) {
+      var f = ev.target && ev.target.files && ev.target.files[0];
+      var pass = String((document.getElementById('v321VaultPass') || {}).value || '').trim();
+      if (!f) return;
+      if (pass.length < 6) { alertFallback('Enter your vault passphrase first, then select the file.'); return; }
+      var r = new FileReader();
+      r.onload = async function() {
+        try {
+          var v = JSON.parse(String(r.result || '{}'));
+          if (v.format !== 'financial-hub-encrypted-vault-v1') throw new Error('bad format');
+          var key = await deriveKey(pass, fromB64(v.salt));
+          var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(v.iv) }, key, fromB64(v.ciphertext));
+          var parsed = JSON.parse(new TextDecoder().decode(pt));
+          if (!parsed || !Array.isArray(parsed.transactions)) throw new Error('invalid payload');
+          localStorage.setItem(STATE_KEY, JSON.stringify(parsed));
+          alertFallback('Encrypted vault restored — reloading...');
+          setTimeout(function() { location.reload(); }, 400);
+        } catch (e) {
+          alertFallback('Could not decrypt vault — check your passphrase.');
+        }
+      };
+      r.readAsText(f);
+    };
+
+    window.v321SavePin = async function() {
+      var p1 = String((document.getElementById('v321NewPin') || {}).value || '').trim();
+      if (p1.length < 4) { alertFallback('Passcode must be 4–8 digits.'); return; }
+      var salt = hasCrypto() ? toHex(crypto.getRandomValues(new Uint8Array(12))) : String(Date.now());
+      var hash = await hashPin(p1, salt);
+      sSave(PIN_KEY, { salt: salt, hash: hash });
+      sSave(AUTOLOCK_KEY, true);
+      openSecurityModal();
+      alertFallback('App passcode enabled!');
+    };
+
+    window.v321RemovePin = function() {
+      try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(AUTOLOCK_KEY); } catch (e) {}
+      openSecurityModal();
+      alertFallback('App passcode removed');
+    };
+
+    window.v321ToggleAutolock = function(chk) {
+      sSave(AUTOLOCK_KEY, !!chk);
+      alertFallback(chk ? 'Auto-lock on app switch enabled' : 'Auto-lock disabled');
+    };
+
+    window.v321ConfirmErase = function() {
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="stat-box" style="border-color:var(--red);"><strong class="red">⚠️ Permanent Local Erasure</strong><div class="muted" style="font-size:11.5px;margin-top:4px;">This permanently wipes all balances, transactions, goals, passcode, and rules from this device. Because Financial Hub is 100% offline, deleted data cannot be recovered unless you exported a backup.</div></div>' +
+          '<button class="btn btn-danger" onclick="v321ExecuteErase()">Yes, Permanently Erase All Data</button>' +
+          '<button class="btn btn-soft" onclick="openSecurityModal()">Cancel</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('🗑️ Erase All Financial Data', body);
+    };
+
+    window.v321ExecuteErase = function() {
+      try { localStorage.clear(); } catch (e) {}
+      alertFallback('All financial data erased — resetting...');
+      setTimeout(function() { location.reload(); }, 350);
+    };
+
+    function alertFallback(msg) {
+      var t = document.getElementById('toast');
+      if (t) {
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(alertFallback._t);
+        alertFallback._t = setTimeout(function() { t.classList.remove('show'); }, 2600);
+      }
+    }
+
+    window.openSecurityModal = function() {
+      var hasPin = !!sLoad(PIN_KEY, null);
+      var autoLock = !!sLoad(AUTOLOCK_KEY, true);
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:11px;">' +
+          '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">' +
+            '<strong>🛡️ Built-In Financial Protections</strong><br/>' +
+            '• <strong>100% On-Device:</strong> Zero cloud servers, zero trackers, zero bank passwords, and <strong>no Android INTERNET permission</strong>.<br/>' +
+            '• <strong>Salted Passcode Lock:</strong> Your PIN is hashed with SHA-256 and never stored in plain text.<br/>' +
+            '• <strong>AES-256-GCM Backups:</strong> Password-encrypt your backups before saving or sharing.' +
+          '</div>' +
+          '<div class="stat-box" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:12px;font-weight:800;">🔑 App Passcode Lock ' + (hasPin ? '<span class="badge badge-green">Active</span>' : '<span class="badge">Off</span>') + '</div>' +
+            (hasPin ?
+              '<label style="display:flex;align-items:center;gap:7px;font-size:11.5px;cursor:pointer;"><input type="checkbox" ' + (autoLock ? 'checked' : '') + ' onchange="v321ToggleAutolock(this.checked)"/>Auto-lock when switching apps</label>' +
+              '<div class="grid-2"><button class="btn btn-primary" onclick="v321LockNow()">🔒 Lock Now</button><button class="btn btn-soft" onclick="v321RemovePin()">Remove PIN</button></div>'
+              :
+              '<div style="display:flex;gap:8px;"><input id="v321NewPin" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="Set 4–8 digit PIN"/><button class="icon-btn-primary" onclick="v321SavePin()">Set</button></div>'
+            ) +
+          '</div>' +
+          '<div class="stat-box" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:12px;font-weight:800;">🔐 AES-256 Encrypted Backup (.fhvault)</div>' +
+            '<input id="v321VaultPass" class="input" type="password" placeholder="Enter passphrase (min 6 chars)"/>' +
+            '<div class="grid-2">' +
+              '<button class="btn btn-primary" onclick="v321ExportEncrypted()">🔐 Encrypt &amp; Export</button>' +
+              '<label class="btn btn-soft" style="text-align:center;">🔓 Restore Vault<input type="file" accept=".json,.fhvault" style="display:none" onchange="v321ImportEncrypted(event)"/></label>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stat-box" style="font-size:10.5px;line-height:1.4;" class="muted">' +
+            '<strong>Disclaimer:</strong> Financial Hub is a personal budgeting tool for informational purposes only and does not provide licensed financial, investment, tax, or legal advice. Payments for Pro are processed solely by Google Play / Apple; Financial Hub never sees your payment card details.' +
+          '</div>' +
+          '<button class="btn btn-danger" onclick="v321ConfirmErase()">🗑️ Erase All Local Financial Data</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('🔒 Security &amp; Data Protections', body);
+    };
+
+    // Inject Security & Privacy button right inside Settings modal
+    var prevSettings = window.openSettingsModal;
+    if (typeof prevSettings === 'function') {
+      window.openSettingsModal = function() {
+        prevSettings();
+        var mb = document.getElementById('modalBody');
+        if (mb && !document.getElementById('v321SecBtn')) {
+          var div = document.createElement('div');
+          div.style.marginBottom = '10px';
+          div.innerHTML = '<button id="v321SecBtn" class="btn btn-soft" onclick="openSecurityModal()">🔒 Security, Passcode &amp; AES-256 Backups</button>';
+          mb.insertBefore(div, mb.children[1] || mb.firstChild);
+        }
+      };
+    }
+
+    // Lock on launch & on app backgrounding if enabled
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden && sLoad(PIN_KEY, null) && sLoad(AUTOLOCK_KEY, true)) {
+        showLockScreen();
+      }
+    });
+    if (sLoad(PIN_KEY, null)) {
+      setTimeout(showLockScreen, 50);
+    }
+  })();
+  </script>
+
+
+  <script>
+  // === Financial Hub v3.3.0: 45-Sec Onboarding Wizard, Privacy-Safe Shareable Win Card & Milestone Feedback ===
+  (function() {
+    var OB_DONE_KEY = 'fh_v33_onboarding_done';
+    var RATED_KEY = 'fh_v33_rated_prompt';
+    var STATE_KEY = 'afh_v3_consumer_state';
+
+    function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+    function sSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function toastMsg(msg) {
+      var t = document.getElementById('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); clearTimeout(toastMsg._t); toastMsg._t = setTimeout(function() { t.classList.remove('show'); }, 2400); }
+    }
+    function getSt() { try { var r = localStorage.getItem(STATE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+
+    // --- 1. 45-Second Interactive Onboarding Wizard ---
+    var obData = { step: 1, income: 5500, checking: 3500, savings: 8000, priorities: ['Groceries', 'Bills & Housing', 'Travel'] };
+
+    window.openOnboardingWizard = function(step) {
+      obData.step = step || 1;
+      var dots = '<div class="ob-step-dots">' + [1,2,3].map(function(i) {
+        return '<span class="ob-dot ' + (i === obData.step ? 'active' : '') + '"></span>';
+      }).join('') + '</div>';
+      var body = '';
+
+      if (obData.step === 1) {
+        body =
+          '<div style="display:flex;flex-direction:column;gap:11px;">' + dots +
+            '<div style="text-align:center;"><div style="font-size:15px;font-weight:800;">Set up in 45 seconds</div><div class="muted" style="font-size:11.5px;margin-top:2px;">100% private on your phone — zero bank logins required.</div></div>' +
+            '<div><label class="field-lbl">Monthly Take-Home Income ($)</label>' +
+              '<div class="chips" style="margin-bottom:7px;">' +
+                [3500, 5000, 7500, 10000].map(function(v) {
+                  return '<button type="button" class="chip ' + (obData.income === v ? 'active' : '') + '" onclick="v33SetObInc(' + v + ')">$' + v.toLocaleString() + '</button>';
+                }).join('') +
+              '</div>' +
+              '<input id="obIncInput" class="input" type="number" value="' + obData.income + '" oninput="obData.income=Number(this.value)||0"/>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div><label class="field-lbl">Checking ($)</label><input id="obChkInput" class="input" type="number" value="' + obData.checking + '"/></div>' +
+              '<div><label class="field-lbl">Savings ($)</label><input id="obSavInput" class="input" type="number" value="' + obData.savings + '"/></div>' +
+            '</div>' +
+            '<button class="btn btn-primary" onclick="v33NextOb(2)">Next: Priorities →</button>' +
+            '<button class="card-link" style="text-align:center;width:100%;" onclick="v33SkipOb()">Skip &amp; explore sample data</button>' +
+          '</div>';
+      } else if (obData.step === 2) {
+        var opts = ['Bills & Housing', 'Groceries', 'Dining', 'Shopping', 'Travel', 'Health', 'Subscriptions'];
+        body =
+          '<div style="display:flex;flex-direction:column;gap:11px;">' + dots +
+            '<div style="text-align:center;"><div style="font-size:15px;font-weight:800;">Pick your top budget areas</div><div class="muted" style="font-size:11.5px;margin-top:2px;">We\'ll auto-build a balanced 50/30/20 plan for you.</div></div>' +
+            '<div class="chips" style="justify-content:center;">' +
+              opts.map(function(c) {
+                var on = obData.priorities.indexOf(c) !== -1;
+                return '<button type="button" class="chip ' + (on ? 'active' : '') + '" onclick="v33ToggleObPrio(\'' + c.replace(/'/g,"\\'") + '\')">' + (on ? '✓ ' : '+ ') + c + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<button class="btn btn-soft" onclick="openOnboardingWizard(1)">← Back</button>' +
+              '<button class="btn btn-primary" onclick="openOnboardingWizard(3)">See My Plan →</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var inc = Math.max(1000, Number(obData.income) || 5000);
+        var saveTgt = Math.round(inc * 0.20);
+        var spendCap = inc - saveTgt;
+        body =
+          '<div style="display:flex;flex-direction:column;gap:11px;">' + dots +
+            '<div class="stat-box" style="background:linear-gradient(135deg,#0F3D3E,#0F766E);color:#fff;border:none;text-align:center;padding:16px;">' +
+              '<div style="font-size:11px;opacity:0.85;font-weight:700;">YOUR PERSONALIZED MONTHLY PLAN</div>' +
+              '<div style="font-size:28px;font-weight:800;margin-top:4px;">$' + spendCap.toLocaleString() + '</div>' +
+              '<div style="font-size:11.5px;opacity:0.9;">Safe-to-Spend Budget · Save <strong>$' + saveTgt.toLocaleString() + '/mo</strong> (20%)</div>' +
+            '</div>' +
+            '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">' +
+              '• <strong>Needs (50%):</strong> $' + Math.round(inc * 0.50).toLocaleString() + '/mo (Housing, Groceries, Health)<br/>' +
+              '• <strong>Wants (30%):</strong> $' + Math.round(inc * 0.30).toLocaleString() + '/mo (Dining, Shopping, Travel)<br/>' +
+              '• <strong>Savings (20%):</strong> $' + saveTgt.toLocaleString() + '/mo toward your goals' +
+            '</div>' +
+            '<button class="btn btn-primary" onclick="v33FinishOb()">Start My Financial Hub →</button>' +
+          '</div>';
+      }
+      if (typeof openModal === 'function') openModal('🚀 Quick Setup', body);
+    };
+
+    window.v33SetObInc = function(v) { obData.income = v; openOnboardingWizard(1); };
+    window.v33NextOb = function(step) {
+      var i1 = document.getElementById('obIncInput'), i2 = document.getElementById('obChkInput'), i3 = document.getElementById('obSavInput');
+      if (i1) obData.income = Number(i1.value) || 5000;
+      if (i2) obData.checking = Number(i2.value) || 0;
+      if (i3) obData.savings = Number(i3.value) || 0;
+      openOnboardingWizard(step);
+    };
+    window.v33ToggleObPrio = function(c) {
+      var idx = obData.priorities.indexOf(c);
+      if (idx === -1) obData.priorities.push(c); else obData.priorities.splice(idx, 1);
+      openOnboardingWizard(2);
+    };
+    window.v33SkipOb = function() {
+      sSave(OB_DONE_KEY, true);
+      if (typeof closeModal === 'function') closeModal();
+    };
+    window.v33FinishOb = function() {
+      var st = getSt();
+      if (st) {
+        var inc = Math.max(1000, Number(obData.income) || 5000);
+        st.balances = { checking: obData.checking, savings: obData.savings, cards: 0 };
+        st.budgets = {
+          'Bills & Housing': Math.round(inc * 0.35),
+          'Groceries': Math.round(inc * 0.11),
+          'Health': Math.round(inc * 0.04),
+          'Dining': Math.round(inc * 0.08),
+          'Shopping': Math.round(inc * 0.08),
+          'Travel': Math.round(inc * 0.06),
+          'Subscriptions': Math.round(inc * 0.03),
+          'Other': Math.round(inc * 0.05)
+        };
+        var today = new Date().toISOString().slice(0, 10);
+        st.sample = false;
+        st.transactions = [
+          { id: 'ob_inc_' + Date.now(), date: today, merchant: 'Monthly Take-Home Income', category: 'Income', amount: inc, recurring: true }
+        ];
+        localStorage.setItem(STATE_KEY, JSON.stringify(st));
+      }
+      sSave(OB_DONE_KEY, true);
+      toastMsg('Personalized plan ready!');
+      setTimeout(function() { location.reload(); }, 350);
+    };
+
+    // --- 2. Privacy-Safe Shareable "Monthly Win" Card (Percentages Only — Zero Dollar Amounts!) ---
+    function computeWinStats() {
+      var st = getSt(), d = new Date();
+      var cm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var mLabel = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      var inc = 0, spent = 0, budget = 0;
+      if (st) {
+        budget = Object.keys(st.budgets || {}).reduce(function(s, k) { return s + (Number(st.budgets[k]) || 0); }, 0);
+        (st.transactions || []).forEach(function(t) {
+          if (String(t.date || '').slice(0, 7) !== cm) return;
+          var a = Number(t.amount) || 0;
+          if (a >= 0) inc += a; else spent += Math.abs(a);
+        });
+      }
+      var underPct = budget > 0 ? Math.max(0, Math.round(((budget - spent) / budget) * 100)) : 0;
+      var saveRate = inc > 0 ? Math.max(0, Math.round(((inc - spent) / inc) * 100)) : 0;
+      return { month: mLabel, underPct: underPct, saveRate: saveRate };
+    }
+
+    function drawWinCardCanvas(canvas, stats) {
+      var ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+      var grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#0F3D3E'); grad.addColorStop(0.6, '#135455'); grad.addColorStop(1, '#0F766E');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      // Decorative subtle circles
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+      ctx.beginPath(); ctx.arc(W - 60, 70, 120, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(70, H - 50, 90, 0, Math.PI * 2); ctx.fill();
+
+      // Header badge
+      ctx.fillStyle = '#6EE7B7'; ctx.font = 'bold 20px -apple-system, sans-serif';
+      ctx.fillText('🏆 FINANCIAL HUB · MONTHLY WIN', 44, 62);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '600 18px -apple-system, sans-serif';
+      ctx.fillText(stats.month + ' · Privacy-Safe Summary (No $ Shown)', 44, 92);
+
+      // Two big metric boxes
+      function box(x, y, w, h, lbl, val, sub) {
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 22); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = '600 17px -apple-system, sans-serif';
+        ctx.fillText(lbl, x + 24, y + 40);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 54px -apple-system, sans-serif';
+        ctx.fillText(val, x + 24, y + 106);
+        ctx.fillStyle = '#A7F3D0'; ctx.font = '700 16px -apple-system, sans-serif';
+        ctx.fillText(sub, x + 24, y + 140);
+      }
+      box(44, 130, 290, 165, 'BUDGET ROOM LEFT', stats.underPct + '%', 'Under monthly budget');
+      box(356, 130, 290, 165, 'SAVINGS RATE', stats.saveRate + '%', 'Of monthly income saved');
+
+      // Footer privacy stamp
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '600 16px -apple-system, sans-serif';
+      ctx.fillText('🔒 Tracked 100% offline — zero bank logins, zero cloud tracking', 44, H - 34);
+    }
+
+    window.openMonthlyWinModal = function() {
+      var stats = computeWinStats();
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:11px;">' +
+          '<canvas id="v33WinCanvas" class="win-preview-canvas" width="690" height="370"></canvas>' +
+          '<div class="muted" style="font-size:11.5px;text-align:center;">Percentages only — zero dollar amounts or account details ever appear.</div>' +
+          '<div class="grid-2">' +
+            '<button class="btn btn-primary" onclick="v33DownloadWinPng()">📥 Save Card PNG</button>' +
+            '<button class="btn btn-soft" onclick="v33CopyWinCaption()">📋 Copy Caption</button>' +
+          '</div>' +
+        '</div>';
+      if (typeof openModal === 'function') {
+        openModal('🏆 Share Your Monthly Win', body);
+        var c = document.getElementById('v33WinCanvas');
+        if (c) drawWinCardCanvas(c, stats);
+      }
+    };
+
+    window.v33DownloadWinPng = function() {
+      var c = document.getElementById('v33WinCanvas');
+      if (!c) return;
+      var url = c.toDataURL('image/png'), a = document.createElement('a');
+      if (window.AndroidBridge && AndroidBridge.saveDataUrl) { AndroidBridge.saveDataUrl('financial_hub_monthly_win.png', url); return; }
+      a.href = url; a.download = 'financial_hub_monthly_win.png'; document.body.appendChild(a); a.click(); a.remove();
+      toastMsg('Monthly Win card saved!');
+    };
+
+    window.v33CopyWinCaption = function() {
+      var s = computeWinStats();
+      var txt = '🏆 ' + s.month + ' money check-in: ' + s.underPct + '% budget room left & ' + s.saveRate + '% savings rate — tracked 100% offline with Financial Hub (zero bank logins!).';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() { toastMsg('Caption copied!'); }).catch(function() { toastMsg('Ready to share!'); });
+      } else { toastMsg('Ready to share!'); }
+    };
+
+    // --- 3. Smart Milestone Feedback Prompt (Non-Intrusive, Only After Positive Action) ---
+    function maybeShowMilestoneFeedback() {
+      if (sLoad(RATED_KEY, false)) return;
+      sSave(RATED_KEY, true);
+      setTimeout(function() {
+        var body =
+          '<div style="display:flex;flex-direction:column;gap:10px;text-align:center;">' +
+            '<div style="font-size:30px;">🎉</div>' +
+            '<div style="font-size:15px;font-weight:800;">All caught up! Enjoying Financial Hub?</div>' +
+            '<div class="muted" style="font-size:12px;">A quick 5-star review helps privacy-first indie apps reach more people without ads.</div>' +
+            '<button class="btn btn-primary" onclick="closeModal();window.open(\'https://play.google.com/store/apps/details?id=com.dsolovyo.aifinancialhub\', \'_blank\')">⭐ Leave a Rating</button>' +
+            '<button class="btn btn-soft" onclick="closeModal()">Maybe Later</button>' +
+          '</div>';
+        if (typeof openModal === 'function') openModal('Quick Question', body);
+      }, 450);
+    }
+
+    // Hook into Approve All in Review Inbox to trigger positive milestone prompt once
+    var origApproveAll = window.v32ApproveAll;
+    if (typeof origApproveAll === 'function') {
+      window.v32ApproveAll = function() {
+        origApproveAll();
+        maybeShowMilestoneFeedback();
+      };
+    }
+
+    // Add Quick Setup & Share Win shortcuts inside Settings
+    var prevSet = window.openSettingsModal;
+    if (typeof prevSet === 'function') {
+      window.openSettingsModal = function() {
+        prevSet();
+        var mb = document.getElementById('modalBody');
+        if (mb && !document.getElementById('v33ObSetBtn')) {
+          var div = document.createElement('div');
+          div.style.marginBottom = '10px';
+          div.className = 'grid-2';
+          div.innerHTML =
+            '<button id="v33ObSetBtn" class="btn btn-soft" onclick="openOnboardingWizard(1)">🚀 45-Sec Setup</button>' +
+            '<button class="btn btn-soft" onclick="openMonthlyWinModal()">🏆 Share Win</button>';
+          mb.insertBefore(div, mb.children[2] || mb.firstChild);
+        }
+      };
+    }
+  })();
+  </script>
+
+
+  <script>
+  // === Financial Hub v3.4.0: Opt-In AI Money Coach (+$1/mo, 5/day · 75/mo Quota, Anonymized Context) ===
+  (function() {
+    var QUOTA_KEY = 'fh_v34_ai_quota';
+    var WORKER_KEY = 'fh_v34_worker_url';
+    var STATE_KEY = 'afh_v3_consumer_state';
+    var DAILY_LIMIT = 5;
+    var MONTHLY_LIMIT = 75;
+    var coachMode = 'local';
+
+    function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+    function sSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function monthStr() { return new Date().toISOString().slice(0, 7); }
+
+    function getQuota() {
+      var q = sLoad(QUOTA_KEY, { day: todayStr(), dayUsed: 0, month: monthStr(), monthUsed: 0 });
+      if (q.day !== todayStr()) { q.day = todayStr(); q.dayUsed = 0; }
+      if (q.month !== monthStr()) { q.month = monthStr(); q.monthUsed = 0; }
+      return q;
+    }
+
+    function renderQuotaBar() {
+      var q = getQuota();
+      var dLeft = Math.max(0, DAILY_LIMIT - q.dayUsed);
+      var mLeft = Math.max(0, MONTHLY_LIMIT - q.monthUsed);
+      var txt = document.getElementById('v34QuotaText');
+      var bar = document.getElementById('v34QuotaBar');
+      if (txt) txt.textContent = dLeft + ' / ' + DAILY_LIMIT + ' left today · ' + mLeft + ' / ' + MONTHLY_LIMIT + ' this month';
+      if (bar) {
+        var pct = Math.round((dLeft / DAILY_LIMIT) * 100);
+        bar.style.width = pct + '%';
+        bar.style.background = dLeft === 0 ? '#DC2626' : (dLeft <= 2 ? '#F59E0B' : '#10B981');
+      }
+    }
+
+    // Builds strictly anonymized numeric summary (ZERO merchant names, ZERO account details, ZERO PII)
+    function buildAnonymizedPayload() {
+      var st = sLoad(STATE_KEY, null);
+      var cm = monthStr(), inc = 0, spent = 0, byCat = {};
+      if (st && Array.isArray(st.transactions)) {
+        st.transactions.forEach(function(t) {
+          if (String(t.date || '').slice(0, 7) !== cm) return;
+          var a = Number(t.amount) || 0;
+          if (a >= 0) inc += a;
+          else { spent += Math.abs(a); byCat[t.category || 'Other'] = Math.round(((byCat[t.category || 'Other'] || 0) + Math.abs(a)) * 100) / 100; }
+        });
+      }
+      var budgetTotal = st && st.budgets ? Object.keys(st.budgets).reduce(function(s, k) { return s + (Number(st.budgets[k]) || 0); }, 0) : 0;
+      var billsMonthly = st && st.bills ? st.bills.reduce(function(s, b) { return s + (Number(b.amount) || 0); }, 0) : 0;
+      var cashTotal = st && st.balances ? (Number(st.balances.checking) || 0) + (Number(st.balances.savings) || 0) : 0;
+      var cardDebt = st && st.balances ? (Number(st.balances.cards) || 0) : 0;
+      return {
+        month: cm,
+        monthlyIncomeUsd: Math.round(inc),
+        monthlySpentUsd: Math.round(spent),
+        monthlyBudgetUsd: Math.round(budgetTotal),
+        savingsRatePct: inc > 0 ? Math.round(((inc - spent) / inc) * 100) : 0,
+        cashOnHandUsd: Math.round(cashTotal),
+        creditCardDebtUsd: Math.round(cardDebt),
+        recurringBillsMonthlyUsd: Math.round(billsMonthly),
+        spendingByCategoryUsd: byCat
+      };
+    }
+
+    window.v34ShowPayloadModal = function() {
+      var p = buildAnonymizedPayload();
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">' +
+            '<strong>🛡️ Privacy-Stripped AI Context</strong><br/>' +
+            'When you ask the AI Coach a question, <strong>only</strong> this anonymized numeric summary is sent — never your name, bank names, merchant descriptions, or raw transactions.' +
+          '</div>' +
+          '<pre style="margin:0;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:10.5px;overflow-x:auto;white-space:pre-wrap;">' + escH(JSON.stringify(p, null, 2)) + '</pre>' +
+          '<button class="btn btn-soft" onclick="v34OpenEndpointModal()">⚙️ Configure Cloudflare Worker URL</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('🛡️ Anonymized AI Payload', body);
+    };
+
+    window.v34OpenEndpointModal = function() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.aiCoach)) return;
+      var cur = '';
+      try { cur = localStorage.getItem(WORKER_KEY) || ''; } catch (e) {}
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="muted" style="font-size:11.5px;">Paste your deployed Cloudflare Worker proxy URL to route AI Coach questions to Gemini Flash-Lite with server-side quota enforcement. Leave blank to use Offline Coach Preview.</div>' +
+          '<input id="v34WorkerInp" class="input" type="url" value="' + escH(cur) + '" placeholder="Paste Worker endpoint URL..."/>' +
+          '<button class="btn btn-primary" onclick="v34SaveWorkerUrl()">Save Endpoint</button>' +
+        '</div>';
+      if (typeof openModal === 'function') openModal('🤖 AI Coach Worker Endpoint', body);
+    };
+
+    window.v34SaveWorkerUrl = function() {
+      var v = String((document.getElementById('v34WorkerInp') || {}).value || '').trim();
+      try { if (v) localStorage.setItem(WORKER_KEY, v); else localStorage.removeItem(WORKER_KEY); } catch (e) {}
+      if (typeof closeModal === 'function') closeModal();
+      var t = document.getElementById('toast');
+      if (t) { t.textContent = v ? 'AI Coach endpoint saved' : 'Switched to Offline Coach Preview'; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2200); }
+    };
+
+    window.v34SetAssistMode = function(mode) {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.aiCoach)) mode = 'local';
+      coachMode = mode === 'coach' ? 'coach' : 'local';
+      var bL = document.getElementById('v34ModeLocal'), bC = document.getElementById('v34ModeCloud');
+      var bar = document.getElementById('v34CoachBar'), sub = document.getElementById('v34AssistSub');
+      if (bL) bL.classList.toggle('active', coachMode === 'local');
+      if (bC) bC.classList.toggle('active', coachMode === 'coach');
+      if (bar) bar.style.display = coachMode === 'coach' ? 'flex' : 'none';
+      if (sub) sub.textContent = coachMode === 'coach' ? 'AI Money Coach (+$1/mo · Anonymized Summary Only)' : 'Free On-Device · Instant & Unlimited';
+      renderQuotaBar();
+    };
+
+    function appendCoachBubble(who, text) {
+      var box = document.getElementById('chatBox');
+      if (!box) return;
+      var div = document.createElement('div');
+      div.className = 'bubble ' + (who === 'user' ? 'bubble-user' : 'bubble-ai');
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateSmartCoachingPreview(q, p) {
+      var ql = q.toLowerCase();
+      var cats = Object.keys(p.spendingByCategoryUsd || {}).sort(function(a, b) { return p.spendingByCategoryUsd[b] - p.spendingByCategoryUsd[a]; });
+      var top1 = cats[0] || 'Dining', top2 = cats[1] || 'Shopping';
+      if (ql.indexOf('cut') !== -1 || ql.indexOf('200') !== -1) {
+        return '✨ AI Coach Preview: Based on your anonymized summary, your biggest flexible levers are ' + top1 + ' ($' + (p.spendingByCategoryUsd[top1] || 0) + ') and ' + top2 + ' ($' + (p.spendingByCategoryUsd[top2] || 0) + '). Trimming those by ~20% plus auditing $' + p.recurringBillsMonthlyUsd + '/mo in recurring bills easily frees $200+/mo without touching essentials.';
+      }
+      if (ql.indexOf('card') !== -1 || ql.indexOf('payoff') !== -1) {
+        var months = p.creditCardDebtUsd > 0 ? Math.max(1, Math.ceil(p.creditCardDebtUsd / Math.max(200, Math.round((p.monthlyIncomeUsd - p.monthlySpentUsd) * 0.5)))) : 0;
+        return p.creditCardDebtUsd > 0
+          ? '✨ AI Coach Preview: With $' + p.creditCardDebtUsd.toLocaleString() + ' in card debt and $' + p.cashOnHandUsd.toLocaleString() + ' in cash, you can pay it off immediately from cash (saving ~20%+ APR) or clear it in ~' + months + ' month(s) using half your monthly surplus.'
+          : '✨ AI Coach Preview: Your credit card balance is $0 — great position! Keep autopay on full statement balance and funnel surplus into your Savings Goals.';
+      }
+      if (ql.indexOf('25%') !== -1 || ql.indexOf('savings') !== -1) {
+        var targetSave = Math.round(p.monthlyIncomeUsd * 0.25);
+        var curSave = Math.max(0, p.monthlyIncomeUsd - p.monthlySpentUsd);
+        var gap = Math.max(0, targetSave - curSave);
+        return '✨ AI Coach Preview: Your current savings rate is ' + p.savingsRatePct + '% ($' + curSave.toLocaleString() + '/mo). To hit 25% ($' + targetSave.toLocaleString() + '/mo), you only need to shift $' + gap.toLocaleString() + '/mo from Wants into an automated payday transfer.';
+      }
+      return '✨ AI Coach Preview: This month you\'ve spent $' + p.monthlySpentUsd.toLocaleString() + ' of your $' + p.monthlyBudgetUsd.toLocaleString() + ' budget (' + p.savingsRatePct + '% savings rate) with $' + p.cashOnHandUsd.toLocaleString() + ' cash and $' + p.creditCardDebtUsd.toLocaleString() + ' on cards. Connect your Cloudflare Worker URL in Settings for live Gemini Flash-Lite coaching.';
+    }
+
+    window.v34AskCoach = async function(q) {
+      var quota = getQuota();
+      if (quota.dayUsed >= DAILY_LIMIT || quota.monthUsed >= MONTHLY_LIMIT) {
+        appendCoachBubble('ai', 'You\'ve reached your AI Coach quota (' + DAILY_LIMIT + '/day · ' + MONTHLY_LIMIT + '/mo). Switch to ⚡ On-Device (Free) for unlimited instant answers, or check back tomorrow!');
+        return;
+      }
+      appendCoachBubble('user', q);
+      quota.dayUsed++; quota.monthUsed++;
+      sSave(QUOTA_KEY, quota);
+      renderQuotaBar();
+
+      var payload = buildAnonymizedPayload();
+      var workerUrl = '';
+      try { workerUrl = (window.FH_FLAGS && window.FH_FLAGS.aiCoach) ? (localStorage.getItem(WORKER_KEY) || '') : ''; } catch (e) {}
+      if (workerUrl) {
+        try {
+          var res = await fetch(workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: q, summary: payload })
+          });
+          if (res.ok) {
+            var data = await res.json();
+            appendCoachBubble('ai', data.reply || 'No reply returned.');
+            return;
+          }
+        } catch (e) {}
+      }
+      appendCoachBubble('ai', generateSmartCoachingPreview(q, payload));
+    };
+
+    // Route the Assistant form submit to AI Coach when coachMode === 'coach'
+    var origSubmitAi = window.submitAiForm;
+    if (typeof origSubmitAi === 'function') {
+      window.submitAiForm = function(e) {
+        if (coachMode === 'coach') {
+          e.preventDefault();
+          var inp = document.getElementById('aiInput');
+          var q = String((inp && inp.value) || '').trim();
+          if (!q) return;
+          inp.value = '';
+          v34AskCoach(q);
+          return;
+        }
+        origSubmitAi(e);
+      };
+    }
+
+    renderQuotaBar();
+  })();
+  </script>
+
 </body>
 </html>

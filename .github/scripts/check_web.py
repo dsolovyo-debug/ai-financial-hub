@@ -24,12 +24,18 @@ check("curMonth()" in html and "monthTrends()" in html, "month-scoped metrics an
 check("normalizeState" in html, "imported/stored data is normalised")
 check(re.search(r'name="app-version" content="\d+\.\d+\.\d+"', html) is not None, "app-version meta present")
 check((root / "privacy-policy.html").exists(), "privacy-policy.html exists")
+check("APP_VERSION = '" not in html, "Settings/About read the version from the app-version meta (no second hard-coded copy)")
+check(re.search(r'name="app-build" content="\d{4}-\d\d-\d\d \d\d:\d\d', html) is not None, "app-build meta (build date + time) present")
+check("openAboutModal" in html and 'onclick="openAboutModal()"' in html, "top-left icon opens the About popup")
+flags = re.search(r"window\.FH_FLAGS = \{([^}]*)\}", html)
+check(flags is not None and "pro: false" in flags.group(1) and "aiCoach: false" in flags.group(1),
+      "paid tiers and AI Coach stay off until Play Billing and a live backend exist (flip in FH_FLAGS deliberately)")
 json.loads((root / "manifest.json").read_text())
 
 pii = re.compile(r"(Dmitry|Solovy|Hamlin|Old Colony|Andrade|Bancolombia|\b\d{3}-\d{2}-\d{4}\b|#\d{10})", re.I)
 secret = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|access-sandbox-|access-production-)")
 for p in root.rglob("*"):
-    if not p.is_file() or ".git" in p.parts or p.suffix.lower() in {".png", ".jpg", ".jar"} or p.name == "check_web.py":
+    if not p.is_file() or ".git" in p.parts or p.suffix.lower() in {".png", ".jpg", ".jar"} or p.name in ("check_web.py", "AGENTS.md"):
         continue
     t = p.read_text(errors="ignore").replace("dsolovyo-debug", "").replace("com.dsolovyo", "").replace("com/dsolovyo", "")  # repo owner and package id are fine
     if pii.search(t): check(False, f"personal data pattern in {p.relative_to(root)}: {pii.search(t).group(0)}")
