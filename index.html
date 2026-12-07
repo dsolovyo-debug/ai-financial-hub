@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://clckvuwcxfotwgmcvxfh.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <meta name="app-version" content="3.5.0" />
-  <meta name="app-build" content="2026-12-07 09:05 ET" />
+  <meta name="app-version" content="3.5.1" />
+  <meta name="app-build" content="2026-12-07 18:30 ET" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2137,7 +2137,8 @@
           'Subscriptions': Math.round(inc * 0.03),
           'Other': Math.round(inc * 0.05)
         };
-        var today = new Date().toISOString().slice(0, 10);
+        var _now = new Date();
+        var today = _now.getFullYear() + '-' + String(_now.getMonth() + 1).padStart(2, '0') + '-' + String(_now.getDate()).padStart(2, '0');
         st.sample = false;
         st.transactions = [
           { id: 'ob_inc_' + Date.now(), date: today, merchant: 'Monthly Take-Home Income', category: 'Income', amount: inc, recurring: true }
@@ -2304,6 +2305,10 @@
 
     function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
     function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(function() { t.classList.remove('show'); }, 2400); }
+    }
     function monthStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function installId() {
       try {
@@ -2389,15 +2394,20 @@
     }
     function refreshQuota() { if (hasConsent() && navigator.onLine !== false) callCoach({ quota_only: true }).catch(function() {}); }
 
-    window.v34ShowPayloadModal = function() {
+    window.v34ShowPayloadModal = function(fromConsent) {
       var p = buildAnonymizedPayload();
+      var actions = hasConsent()
+        ? '<button class="btn btn-soft" onclick="v35WithdrawConsent()">Turn off AI Coach on this device</button>'
+        : '<div class="grid-2"><button class="btn btn-primary" onclick="v35GiveConsent()">Turn on</button><button class="btn btn-soft" onclick="' + (fromConsent ? 'v34BackToConsent()' : 'closeModal()') + '">' + (fromConsent ? '← Back' : 'Close') + '</button></div>';
       openModal('🛡️ What the AI Coach sees',
         '<div style="display:flex;flex-direction:column;gap:10px;">' +
           '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">With each question, the app sends your question and <strong>only</strong> this summary to the Financial Hub server, which asks Google Gemini for an answer. No transactions, merchant names, account numbers or names. Neither the question nor the summary is stored; the server keeps a count of questions per random install id to apply the limits.</div>' +
           '<pre style="margin:0;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:10.5px;overflow-x:auto;white-space:pre-wrap;">' + escH(JSON.stringify(p, null, 2)) + '</pre>' +
-          (hasConsent() ? '<button class="btn btn-soft" onclick="v35WithdrawConsent()">Turn off AI Coach on this device</button>' : '') +
+          actions +
         '</div>');
     };
+    window.v34BackToConsent = function() { openConsent(window.__v35PendingQ || ''); };
+    window.v34DeclineConsent = function() { window.__v35PendingQ = ''; closeModal(); v34SetAssistMode('local'); };
 
     function openConsent(thenAsk) {
       window.__v35PendingQ = thenAsk || '';
@@ -2405,8 +2415,8 @@
         '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;">' +
           '<div>The AI Coach is a real AI (Google Gemini). To answer, it needs a <strong>summary of this month</strong>: income, spending, budget limits, spending by category, cash and card balances, monthly bills and savings goals.</div>' +
           '<div>• Sent: your question + that summary. <strong>Not sent:</strong> transactions, merchant names, account numbers, your name.<br/>• Not stored: the server keeps only a question count to apply the free limits.<br/>• Don\'t type account or card numbers into questions.<br/>• General budgeting help, not financial, tax or legal advice.</div>' +
-          '<button class="card-link" style="align-self:flex-start" onclick="v34ShowPayloadModal()">See exactly what would be sent</button>' +
-          '<div class="grid-2"><button class="btn btn-primary" onclick="v35GiveConsent()">Turn on</button><button class="btn btn-soft" onclick="closeModal();v34SetAssistMode(\'local\')">Not now</button></div>' +
+          '<button class="card-link" style="align-self:flex-start" onclick="v34ShowPayloadModal(true)">See exactly what would be sent</button>' +
+          '<div class="grid-2"><button class="btn btn-primary" onclick="v35GiveConsent()">Turn on</button><button class="btn btn-soft" onclick="v34DeclineConsent()">Not now</button></div>' +
         '</div>');
     }
     window.v35GiveConsent = function() {
@@ -2418,7 +2428,7 @@
     window.v35WithdrawConsent = function() {
       try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
       lastQuota = null; closeModal(); v34SetAssistMode('local');
-      if (typeof toast === 'function') toast('AI Coach turned off');
+      showToast('AI Coach turned off');
     };
 
     window.v34SetAssistMode = function(mode) {
@@ -2448,11 +2458,16 @@
     var ERRORS = {
       daily_limit: 'You\'ve used today\'s AI Coach questions. They reset over the next 24 hours; the on-device answers stay unlimited.',
       monthly_limit: 'You\'ve used this month\'s AI Coach questions. The on-device answers stay unlimited.',
-      consent_required: 'Please turn on the AI Coach again (the privacy terms changed).'
+      consent_required: 'Please turn on the AI Coach again (the privacy terms changed).',
+      question: 'Please type a question that is at least 3 characters long.'
     };
     window.v34AskCoach = async function(q) {
       q = String(q || '').trim();
       if (!q || busy) return;
+      if (q.length < 3) {
+        showToast('Please type at least 3 characters');
+        return;
+      }
       if (!hasConsent()) { openConsent(q); return; }
       if (coachMode !== 'coach') v34SetAssistMode('coach');
       appendCoachBubble('user', q);
@@ -2465,7 +2480,7 @@
         if (thinking) thinking.remove();
         if (r.status === 200 && r.j.answer) appendCoachBubble('ai', String(r.j.answer).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[*-]\s+/gm, '• '));
         else {
-          if (r.j && r.j.error === 'consent_required') { try { localStorage.removeItem(CONSENT_KEY); } catch (e) {} }
+          if (r.j && r.j.error === 'consent_required') { try { localStorage.removeItem(CONSENT_KEY); } catch (e) {} lastQuota = null; renderQuotaBar(); }
           appendCoachBubble('ai', ERRORS[r.j && r.j.error] || (r.j && r.j.message) || 'The AI Coach couldn\'t answer right now. Try again in a minute.');
         }
       } catch (e) {
