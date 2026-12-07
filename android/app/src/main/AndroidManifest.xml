@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission on purpose: the app is fully offline and data never leaves the phone. -->
+<!-- INTERNET is used only by the opt-in AI Coach (anonymized monthly summary -> Supabase money-coach ->
+     Google Gemini). All money data stays in the app's storage on the phone. Since v3.5.0 (2026-12-07). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"

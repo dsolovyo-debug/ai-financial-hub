@@ -1,0 +1,41 @@
+name: AI Coach server check
+
+# Checks the live Supabase function money-coach without using Gemini quota:
+# refuses calls without consent, returns the free-beta quota, refuses card numbers in questions.
+# Run by hand with ask=true to send one real question (uses 1 of the day's AI calls).
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'supabase/**', '.github/workflows/coach-smoke.yml' ]
+  workflow_dispatch:
+    inputs:
+      ask:
+        description: 'Also send one real question to Gemini'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 11 * * 1'   # Mondays 6:17 AM ET
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      URL: https://clckvuwcxfotwgmcvxfh.supabase.co/functions/v1/money-coach
+      KEY: sb_publishable_XvALcKIGiNFTZ8GINGCB7Q_3q6DJzOv   # public by design (RLS blocks all tables)
+    steps:
+      - name: Probe money-coach
+        run: |
+          ID=$(cat /proc/sys/kernel/random/uuid)
+          call() { curl -s -o out.json -w "%{http_code}" -H "Content-Type: application/json" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -d "$1" "$URL"; }
+          s=$(call "{\"install_id\":\"$ID\",\"question\":\"hello there\"}"); echo "no consent -> $s $(cat out.json)"; [ "$s" = 403 ]
+          s=$(call "{\"install_id\":\"$ID\",\"ai_consent\":\"2026-12-07\",\"quota_only\":true}"); echo "quota -> $s $(cat out.json)"; [ "$s" = 200 ] && grep -q '"plan":"free"' out.json
+          s=$(call "{\"install_id\":\"$ID\",\"ai_consent\":\"2026-12-07\",\"question\":\"my card 4111 1111 1111 1111 is maxed\"}"); echo "card number -> $s $(cat out.json)"; [ "$s" = 400 ] && grep -q sensitive out.json
+          s=$(call "{\"install_id\":\"not-a-uuid\",\"ai_consent\":\"2026-12-07\",\"quota_only\":true}"); echo "bad id -> $s"; [ "$s" = 400 ]
+      - name: Ask one real question
+        if: github.event_name == 'push' || inputs.ask == true
+        run: |
+          ID=$(cat /proc/sys/kernel/random/uuid)
+          BODY="{\"install_id\":\"$ID\",\"ai_consent\":\"2026-12-07\",\"question\":\"Where can I realistically cut \$200 this month?\",\"summary\":{\"month\":\"2026-12\",\"monthlyIncomeUsd\":5800,\"monthlySpentUsd\":3950,\"monthlyBudgetUsd\":4200,\"savingsRatePct\":32,\"cashOnHandUsd\":9400,\"creditCardDebtUsd\":1250,\"recurringBillsMonthlyUsd\":1784,\"spendingByCategoryUsd\":{\"Dining\":610,\"Groceries\":540,\"Shopping\":480,\"Bills & Housing\":1690,\"Subscriptions\":95,\"Travel\":284}}}"
+          s=$(curl -s -o out.json -w "%{http_code}" -H "Content-Type: application/json" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -d "$BODY" "$URL")
+          echo "real question -> $s"; cat out.json; echo
+          [ "$s" = 200 ] && grep -q '"answer"' out.json

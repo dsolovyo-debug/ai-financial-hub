@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <meta name="app-version" content="3.4.1" />
-  <meta name="app-build" content="2026-12-06 20:48 ET" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://clckvuwcxfotwgmcvxfh.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="app-version" content="3.5.0" />
+  <meta name="app-build" content="2026-12-07 09:05 ET" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -334,9 +334,9 @@
   <script>
     // Feature flags (Claude 2026-12-06). Flip only when the feature really works end to end:
     //  pro:     needs Google Play Billing in the Android app (prices shown must be purchasable)
-    //  aiCoach: needs a deployed, reviewed backend, INTERNET permission, a CSP connect-src entry and
-    //           an updated privacy policy / Data safety form
-    window.FH_FLAGS = { pro: false, aiCoach: false };
+    //  aiCoach: ON since v3.5.0 - Supabase function money-coach -> Gemini, opt-in consent, server-side
+    //           limits (free beta). The only network call the app makes.
+    window.FH_FLAGS = { pro: false, aiCoach: true };
     (function () {
       var c = document.documentElement.classList;
       if (!window.FH_FLAGS.pro) c.add('fh-no-pro');
@@ -349,6 +349,7 @@
     html.fh-no-coach .seg:has(#v34ModeCloud), html.fh-no-coach #v34CoachBar,
     html.fh-no-coach [onclick^="v34OpenEndpointModal"] { display: none !important; }
     .brand .logo { cursor: pointer; }
+      #chatBox .bubble { white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -553,11 +554,11 @@
           </div>
           <div class="seg">
             <button id="v34ModeLocal" class="active" onclick="v34SetAssistMode('local')">⚡ On-Device (Free)</button>
-            <button id="v34ModeCloud" onclick="v34SetAssistMode('coach')">✨ AI Coach (+$1/mo)</button>
+            <button id="v34ModeCloud" onclick="v34SetAssistMode('coach')">✨ AI Coach (beta)</button>
           </div>
           <div id="v34CoachBar" class="stat-box" style="display:none;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span id="v34QuotaText" style="font-size:11.5px;font-weight:800;">5 / 5 left today · 75 / 75 this month</span>
+              <span id="v34QuotaText" style="font-size:11.5px;font-weight:800;">Checking your AI Coach limit…</span>
               <button class="card-link" style="font-size:11px;" onclick="v34ShowPayloadModal()">🛡️ Privacy Payload</button>
             </div>
             <div class="bar-track-soft" style="margin-top:0;"><div id="v34QuotaBar" class="bar-fill" style="width:100%;background:#10B981;"></div></div>
@@ -1387,13 +1388,13 @@
             '<div style="font-size:10.5px;color:var(--text-muted);">CSV needs a header row with Date, Description (or Merchant/Payee) and Amount (or Debit/Credit) columns.</div>' +
           '</div>' +
           '<button class="btn btn-danger" onclick="resetDemo()">↺ Reset to Sample Data</button>' +
-          '<div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Version ' + APP_VERSION + ' · <a href="privacy-policy.html" style="color:inherit">Privacy policy</a> · The Money Assistant answers on the device from your own numbers; nothing is sent anywhere.</div>' +
+          '<div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Version ' + APP_VERSION + ' · <a href="privacy-policy.html" style="color:inherit">Privacy policy</a> · On-device answers use your own numbers and send nothing; the opt-in AI Coach sends an anonymized monthly summary.</div>' +
         '</div>');
     };
 
     window.openAboutModal = function() {
       var parts = String(APP_BUILD).split(' ');
-      var shell = window.AndroidBridge ? 'Android app (offline, no internet permission)' : 'Web app (GitHub Pages)';
+      var shell = window.AndroidBridge ? 'Android app (data stays on this phone; only the opt-in AI Coach goes online)' : 'Web app (GitHub Pages)';
       openModal('About Financial Hub',
         '<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">' +
           '<div class="stat-box"><div class="stat-k">Version</div><div class="stat-v num">' + esc(APP_VERSION) + '</div></div>' +
@@ -1936,7 +1937,7 @@
     window.v321ConfirmErase = function() {
       var body =
         '<div style="display:flex;flex-direction:column;gap:10px;">' +
-          '<div class="stat-box" style="border-color:var(--red);"><strong class="red">⚠️ Permanent Local Erasure</strong><div class="muted" style="font-size:11.5px;margin-top:4px;">This permanently wipes all balances, transactions, goals, passcode, and rules from this device. Because Financial Hub is 100% offline, deleted data cannot be recovered unless you exported a backup.</div></div>' +
+          '<div class="stat-box" style="border-color:var(--red);"><strong class="red">⚠️ Permanent Local Erasure</strong><div class="muted" style="font-size:11.5px;margin-top:4px;">This permanently wipes all balances, transactions, goals, passcode, and rules from this device. Because your data is stored only on this device, deleted data cannot be recovered unless you exported a backup.</div></div>' +
           '<button class="btn btn-danger" onclick="v321ExecuteErase()">Yes, Permanently Erase All Data</button>' +
           '<button class="btn btn-soft" onclick="openSecurityModal()">Cancel</button>' +
         '</div>';
@@ -1965,7 +1966,7 @@
         '<div style="display:flex;flex-direction:column;gap:11px;">' +
           '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">' +
             '<strong>🛡️ Built-In Financial Protections</strong><br/>' +
-            '• <strong>100% On-Device:</strong> Zero cloud servers, zero trackers, zero bank passwords, and <strong>no Android INTERNET permission</strong>.<br/>' +
+            '• <strong>On-device storage:</strong> your data stays on this phone. No accounts, no trackers, no bank passwords. The only online feature is the opt-in <strong>AI Coach</strong>, which sends an anonymized monthly summary when you ask it something.<br/>' +
             '• <strong>Salted Passcode Lock:</strong> Your PIN is hashed with SHA-256 and never stored in plain text.<br/>' +
             '• <strong>AES-256-GCM Backups:</strong> Password-encrypt your backups before saving or sharing.' +
           '</div>' +
@@ -2200,7 +2201,7 @@
 
       // Footer privacy stamp
       ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '600 16px -apple-system, sans-serif';
-      ctx.fillText('🔒 Tracked 100% offline — zero bank logins, zero cloud tracking', 44, H - 34);
+      ctx.fillText('🔒 Tracked privately on my phone — zero bank logins', 44, H - 34);
     }
 
     window.openMonthlyWinModal = function() {
@@ -2232,7 +2233,7 @@
 
     window.v33CopyWinCaption = function() {
       var s = computeWinStats();
-      var txt = '🏆 ' + s.month + ' money check-in: ' + s.underPct + '% budget room left & ' + s.saveRate + '% savings rate — tracked 100% offline with Financial Hub (zero bank logins!).';
+      var txt = '🏆 ' + s.month + ' money check-in: ' + s.underPct + '% budget room left & ' + s.saveRate + '% savings rate — tracked privately on my phone with Financial Hub (zero bank logins!).';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(function() { toastMsg('Caption copied!'); }).catch(function() { toastMsg('Ready to share!'); });
       } else { toastMsg('Ready to share!'); }
@@ -2286,43 +2287,39 @@
 
 
   <script>
-  // === Financial Hub v3.4.0: Opt-In AI Money Coach (+$1/mo, 5/day · 75/mo Quota, Anonymized Context) ===
+  // === Financial Hub v3.5.0: AI Coach (Claude 2026-12-07) ===
+  // Real AI: question + anonymized monthly summary -> Supabase function money-coach -> Google Gemini.
+  // Same pattern as OBD2 Pro Link's Ask AI. Limits are enforced on the server; nothing is stored there
+  // except a usage count per random install id. Opt-in: nothing is sent before the user agrees.
   (function() {
-    var QUOTA_KEY = 'fh_v34_ai_quota';
-    var WORKER_KEY = 'fh_v34_worker_url';
+    var COACH_URL = 'https://clckvuwcxfotwgmcvxfh.supabase.co/functions/v1/money-coach';
+    var COACH_KEY = 'sb_publishable_XvALcKIGiNFTZ8GINGCB7Q_3q6DJzOv'; // public by design; RLS blocks all tables
+    var CONSENT_VERSION = '2026-12-07';
+    var CONSENT_KEY = 'fh_coach_consent';
+    var ID_KEY = 'fh_install_id';
     var STATE_KEY = 'afh_v3_consumer_state';
-    var DAILY_LIMIT = 5;
-    var MONTHLY_LIMIT = 75;
     var coachMode = 'local';
+    var lastQuota = null;
+    var busy = false;
 
     function sLoad(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
-    function sSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function todayStr() { return new Date().toISOString().slice(0, 10); }
-    function monthStr() { return new Date().toISOString().slice(0, 7); }
-
-    function getQuota() {
-      var q = sLoad(QUOTA_KEY, { day: todayStr(), dayUsed: 0, month: monthStr(), monthUsed: 0 });
-      if (q.day !== todayStr()) { q.day = todayStr(); q.dayUsed = 0; }
-      if (q.month !== monthStr()) { q.month = monthStr(); q.monthUsed = 0; }
-      return q;
+    function monthStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+    function installId() {
+      try {
+        var id = localStorage.getItem(ID_KEY);
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) { var r = crypto.getRandomValues(new Uint8Array(1))[0] % 16; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+          localStorage.setItem(ID_KEY, id);
+        }
+        return id;
+      } catch (e) { return ''; }
     }
+    function hasConsent() { try { return localStorage.getItem(CONSENT_KEY) === CONSENT_VERSION; } catch (e) { return false; } }
 
-    function renderQuotaBar() {
-      var q = getQuota();
-      var dLeft = Math.max(0, DAILY_LIMIT - q.dayUsed);
-      var mLeft = Math.max(0, MONTHLY_LIMIT - q.monthUsed);
-      var txt = document.getElementById('v34QuotaText');
-      var bar = document.getElementById('v34QuotaBar');
-      if (txt) txt.textContent = dLeft + ' / ' + DAILY_LIMIT + ' left today · ' + mLeft + ' / ' + MONTHLY_LIMIT + ' this month';
-      if (bar) {
-        var pct = Math.round((dLeft / DAILY_LIMIT) * 100);
-        bar.style.width = pct + '%';
-        bar.style.background = dLeft === 0 ? '#DC2626' : (dLeft <= 2 ? '#F59E0B' : '#10B981');
-      }
-    }
-
-    // Builds strictly anonymized numeric summary (ZERO merchant names, ZERO account details, ZERO PII)
+    // Anonymized summary for the AI Coach: totals, category and goal names, balances. No transactions,
+    // merchants, account numbers or names. Shown to the user before consent (Privacy Payload).
     function buildAnonymizedPayload() {
       var st = sLoad(STATE_KEY, null);
       var cm = monthStr(), inc = 0, spent = 0, byCat = {};
@@ -2338,8 +2335,24 @@
       var billsMonthly = st && st.bills ? st.bills.reduce(function(s, b) { return s + (Number(b.amount) || 0); }, 0) : 0;
       var cashTotal = st && st.balances ? (Number(st.balances.checking) || 0) + (Number(st.balances.savings) || 0) : 0;
       var cardDebt = st && st.balances ? (Number(st.balances.cards) || 0) : 0;
+      var now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      var pm = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0'), pInc = 0, pSp = 0;
+      if (st && Array.isArray(st.transactions)) st.transactions.forEach(function(t) {
+        if (String(t.date || '').slice(0, 7) !== pm) return;
+        var a = Number(t.amount) || 0; if (a >= 0) pInc += a; else pSp -= a;
+      });
+      var lims = {}; if (st && st.budgets) Object.keys(st.budgets).forEach(function(k) { lims[k] = Math.round(Number(st.budgets[k]) || 0); });
+      var goals = (st && Array.isArray(st.goals) ? st.goals : []).slice(0, 10).map(function(g) {
+        return { name: String(g.name || 'Goal').slice(0, 40), savedUsd: Math.round(Number(g.saved) || 0), targetUsd: Math.round(Number(g.target) || 0) };
+      });
       return {
         month: cm,
+        dayOfMonth: now.getDate(),
+        daysInMonth: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
+        lastMonthIncomeUsd: Math.round(pInc),
+        lastMonthSpentUsd: Math.round(pSp),
+        categoryLimitsUsd: lims,
+        savingsGoals: goals,
         monthlyIncomeUsd: Math.round(inc),
         monthlySpentUsd: Math.round(spent),
         monthlyBudgetUsd: Math.round(budgetTotal),
@@ -2351,39 +2364,61 @@
       };
     }
 
+
+    async function callCoach(body) {
+      var res = await fetch(COACH_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: COACH_KEY, Authorization: 'Bearer ' + COACH_KEY },
+        body: JSON.stringify(Object.assign({ install_id: installId(), ai_consent: CONSENT_VERSION }, body))
+      });
+      var j = {}; try { j = await res.json(); } catch (e) {}
+      if (j && j.quota) { lastQuota = j.quota; renderQuotaBar(); }
+      return { status: res.status, j: j };
+    }
+
+    function renderQuotaBar() {
+      var txt = document.getElementById('v34QuotaText'), bar = document.getElementById('v34QuotaBar');
+      if (!hasConsent()) { if (txt) txt.textContent = 'Off until you agree to send an anonymized summary'; if (bar) bar.style.width = '0%'; return; }
+      if (!lastQuota) { if (txt) txt.textContent = 'Checking your AI Coach limit…'; return; }
+      var q = lastQuota, dLeft = Math.max(0, q.day_limit - q.used_day), mLeft = Math.max(0, q.month_limit - q.used_month);
+      if (txt) txt.textContent = dLeft + ' of ' + q.day_limit + ' left today · ' + mLeft + ' of ' + q.month_limit + ' this month' + (q.plan === 'free' ? ' (free beta)' : '');
+      if (bar) {
+        bar.style.width = Math.round((Math.min(dLeft, mLeft) / Math.max(1, q.day_limit)) * 100) + '%';
+        bar.style.background = (dLeft === 0 || mLeft === 0) ? '#DC2626' : (dLeft <= 1 ? '#F59E0B' : '#10B981');
+      }
+    }
+    function refreshQuota() { if (hasConsent() && navigator.onLine !== false) callCoach({ quota_only: true }).catch(function() {}); }
+
     window.v34ShowPayloadModal = function() {
       var p = buildAnonymizedPayload();
-      var body =
+      openModal('🛡️ What the AI Coach sees',
         '<div style="display:flex;flex-direction:column;gap:10px;">' +
-          '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">' +
-            '<strong>🛡️ Privacy-Stripped AI Context</strong><br/>' +
-            'When you ask the AI Coach a question, <strong>only</strong> this anonymized numeric summary is sent — never your name, bank names, merchant descriptions, or raw transactions.' +
-          '</div>' +
+          '<div class="stat-box" style="font-size:11.5px;line-height:1.45;">With each question, the app sends your question and <strong>only</strong> this summary to the Financial Hub server, which asks Google Gemini for an answer. No transactions, merchant names, account numbers or names. Neither the question nor the summary is stored; the server keeps a count of questions per random install id to apply the limits.</div>' +
           '<pre style="margin:0;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:10.5px;overflow-x:auto;white-space:pre-wrap;">' + escH(JSON.stringify(p, null, 2)) + '</pre>' +
-          '<button class="btn btn-soft" onclick="v34OpenEndpointModal()">⚙️ Configure Cloudflare Worker URL</button>' +
-        '</div>';
-      if (typeof openModal === 'function') openModal('🛡️ Anonymized AI Payload', body);
+          (hasConsent() ? '<button class="btn btn-soft" onclick="v35WithdrawConsent()">Turn off AI Coach on this device</button>' : '') +
+        '</div>');
     };
 
-    window.v34OpenEndpointModal = function() {
-      if (!(window.FH_FLAGS && window.FH_FLAGS.aiCoach)) return;
-      var cur = '';
-      try { cur = localStorage.getItem(WORKER_KEY) || ''; } catch (e) {}
-      var body =
-        '<div style="display:flex;flex-direction:column;gap:10px;">' +
-          '<div class="muted" style="font-size:11.5px;">Paste your deployed Cloudflare Worker proxy URL to route AI Coach questions to Gemini Flash-Lite with server-side quota enforcement. Leave blank to use Offline Coach Preview.</div>' +
-          '<input id="v34WorkerInp" class="input" type="url" value="' + escH(cur) + '" placeholder="Paste Worker endpoint URL..."/>' +
-          '<button class="btn btn-primary" onclick="v34SaveWorkerUrl()">Save Endpoint</button>' +
-        '</div>';
-      if (typeof openModal === 'function') openModal('🤖 AI Coach Worker Endpoint', body);
+    function openConsent(thenAsk) {
+      window.__v35PendingQ = thenAsk || '';
+      openModal('✨ Turn on the AI Coach?',
+        '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;">' +
+          '<div>The AI Coach is a real AI (Google Gemini). To answer, it needs a <strong>summary of this month</strong>: income, spending, budget limits, spending by category, cash and card balances, monthly bills and savings goals.</div>' +
+          '<div>• Sent: your question + that summary. <strong>Not sent:</strong> transactions, merchant names, account numbers, your name.<br/>• Not stored: the server keeps only a question count to apply the free limits.<br/>• Don\'t type account or card numbers into questions.<br/>• General budgeting help, not financial, tax or legal advice.</div>' +
+          '<button class="card-link" style="align-self:flex-start" onclick="v34ShowPayloadModal()">See exactly what would be sent</button>' +
+          '<div class="grid-2"><button class="btn btn-primary" onclick="v35GiveConsent()">Turn on</button><button class="btn btn-soft" onclick="closeModal();v34SetAssistMode(\'local\')">Not now</button></div>' +
+        '</div>');
+    }
+    window.v35GiveConsent = function() {
+      try { localStorage.setItem(CONSENT_KEY, CONSENT_VERSION); } catch (e) {}
+      closeModal(); v34SetAssistMode('coach');
+      var q = window.__v35PendingQ; window.__v35PendingQ = '';
+      if (q) v34AskCoach(q);
     };
-
-    window.v34SaveWorkerUrl = function() {
-      var v = String((document.getElementById('v34WorkerInp') || {}).value || '').trim();
-      try { if (v) localStorage.setItem(WORKER_KEY, v); else localStorage.removeItem(WORKER_KEY); } catch (e) {}
-      if (typeof closeModal === 'function') closeModal();
-      var t = document.getElementById('toast');
-      if (t) { t.textContent = v ? 'AI Coach endpoint saved' : 'Switched to Offline Coach Preview'; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2200); }
+    window.v35WithdrawConsent = function() {
+      try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
+      lastQuota = null; closeModal(); v34SetAssistMode('local');
+      if (typeof toast === 'function') toast('AI Coach turned off');
     };
 
     window.v34SetAssistMode = function(mode) {
@@ -2394,8 +2429,9 @@
       if (bL) bL.classList.toggle('active', coachMode === 'local');
       if (bC) bC.classList.toggle('active', coachMode === 'coach');
       if (bar) bar.style.display = coachMode === 'coach' ? 'flex' : 'none';
-      if (sub) sub.textContent = coachMode === 'coach' ? 'AI Money Coach (+$1/mo · Anonymized Summary Only)' : 'Free On-Device · Instant & Unlimited';
-      renderQuotaBar();
+      if (sub) sub.textContent = coachMode === 'coach' ? 'AI Coach by Google Gemini · sends an anonymized monthly summary' : 'Free On-Device · Instant & Unlimited';
+      if (coachMode === 'coach' && !hasConsent()) { openConsent(''); }
+      renderQuotaBar(); if (coachMode === 'coach') refreshQuota();
     };
 
     function appendCoachBubble(who, text) {
@@ -2408,57 +2444,34 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function generateSmartCoachingPreview(q, p) {
-      var ql = q.toLowerCase();
-      var cats = Object.keys(p.spendingByCategoryUsd || {}).sort(function(a, b) { return p.spendingByCategoryUsd[b] - p.spendingByCategoryUsd[a]; });
-      var top1 = cats[0] || 'Dining', top2 = cats[1] || 'Shopping';
-      if (ql.indexOf('cut') !== -1 || ql.indexOf('200') !== -1) {
-        return '✨ AI Coach Preview: Based on your anonymized summary, your biggest flexible levers are ' + top1 + ' ($' + (p.spendingByCategoryUsd[top1] || 0) + ') and ' + top2 + ' ($' + (p.spendingByCategoryUsd[top2] || 0) + '). Trimming those by ~20% plus auditing $' + p.recurringBillsMonthlyUsd + '/mo in recurring bills easily frees $200+/mo without touching essentials.';
-      }
-      if (ql.indexOf('card') !== -1 || ql.indexOf('payoff') !== -1) {
-        var months = p.creditCardDebtUsd > 0 ? Math.max(1, Math.ceil(p.creditCardDebtUsd / Math.max(200, Math.round((p.monthlyIncomeUsd - p.monthlySpentUsd) * 0.5)))) : 0;
-        return p.creditCardDebtUsd > 0
-          ? '✨ AI Coach Preview: With $' + p.creditCardDebtUsd.toLocaleString() + ' in card debt and $' + p.cashOnHandUsd.toLocaleString() + ' in cash, you can pay it off immediately from cash (saving ~20%+ APR) or clear it in ~' + months + ' month(s) using half your monthly surplus.'
-          : '✨ AI Coach Preview: Your credit card balance is $0 — great position! Keep autopay on full statement balance and funnel surplus into your Savings Goals.';
-      }
-      if (ql.indexOf('25%') !== -1 || ql.indexOf('savings') !== -1) {
-        var targetSave = Math.round(p.monthlyIncomeUsd * 0.25);
-        var curSave = Math.max(0, p.monthlyIncomeUsd - p.monthlySpentUsd);
-        var gap = Math.max(0, targetSave - curSave);
-        return '✨ AI Coach Preview: Your current savings rate is ' + p.savingsRatePct + '% ($' + curSave.toLocaleString() + '/mo). To hit 25% ($' + targetSave.toLocaleString() + '/mo), you only need to shift $' + gap.toLocaleString() + '/mo from Wants into an automated payday transfer.';
-      }
-      return '✨ AI Coach Preview: This month you\'ve spent $' + p.monthlySpentUsd.toLocaleString() + ' of your $' + p.monthlyBudgetUsd.toLocaleString() + ' budget (' + p.savingsRatePct + '% savings rate) with $' + p.cashOnHandUsd.toLocaleString() + ' cash and $' + p.creditCardDebtUsd.toLocaleString() + ' on cards. Connect your Cloudflare Worker URL in Settings for live Gemini Flash-Lite coaching.';
-    }
 
+    var ERRORS = {
+      daily_limit: 'You\'ve used today\'s AI Coach questions. They reset over the next 24 hours; the on-device answers stay unlimited.',
+      monthly_limit: 'You\'ve used this month\'s AI Coach questions. The on-device answers stay unlimited.',
+      consent_required: 'Please turn on the AI Coach again (the privacy terms changed).'
+    };
     window.v34AskCoach = async function(q) {
-      var quota = getQuota();
-      if (quota.dayUsed >= DAILY_LIMIT || quota.monthUsed >= MONTHLY_LIMIT) {
-        appendCoachBubble('ai', 'You\'ve reached your AI Coach quota (' + DAILY_LIMIT + '/day · ' + MONTHLY_LIMIT + '/mo). Switch to ⚡ On-Device (Free) for unlimited instant answers, or check back tomorrow!');
-        return;
-      }
+      q = String(q || '').trim();
+      if (!q || busy) return;
+      if (!hasConsent()) { openConsent(q); return; }
+      if (coachMode !== 'coach') v34SetAssistMode('coach');
       appendCoachBubble('user', q);
-      quota.dayUsed++; quota.monthUsed++;
-      sSave(QUOTA_KEY, quota);
-      renderQuotaBar();
-
-      var payload = buildAnonymizedPayload();
-      var workerUrl = '';
-      try { workerUrl = (window.FH_FLAGS && window.FH_FLAGS.aiCoach) ? (localStorage.getItem(WORKER_KEY) || '') : ''; } catch (e) {}
-      if (workerUrl) {
-        try {
-          var res = await fetch(workerUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question: q, summary: payload })
-          });
-          if (res.ok) {
-            var data = await res.json();
-            appendCoachBubble('ai', data.reply || 'No reply returned.');
-            return;
-          }
-        } catch (e) {}
-      }
-      appendCoachBubble('ai', generateSmartCoachingPreview(q, payload));
+      if (navigator.onLine === false) { appendCoachBubble('ai', 'You\'re offline. The AI Coach needs internet; the ⚡ On-Device answers work offline.'); return; }
+      busy = true;
+      appendCoachBubble('ai', '…');
+      var box = document.getElementById('chatBox'), thinking = box ? box.lastElementChild : null;
+      try {
+        var r = await callCoach({ question: q, summary: buildAnonymizedPayload() });
+        if (thinking) thinking.remove();
+        if (r.status === 200 && r.j.answer) appendCoachBubble('ai', String(r.j.answer).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[*-]\s+/gm, '• '));
+        else {
+          if (r.j && r.j.error === 'consent_required') { try { localStorage.removeItem(CONSENT_KEY); } catch (e) {} }
+          appendCoachBubble('ai', ERRORS[r.j && r.j.error] || (r.j && r.j.message) || 'The AI Coach couldn\'t answer right now. Try again in a minute.');
+        }
+      } catch (e) {
+        if (thinking) thinking.remove();
+        appendCoachBubble('ai', 'Couldn\'t reach the AI Coach. Check your connection and try again.');
+      } finally { busy = false; }
     };
 
     // Route the Assistant form submit to AI Coach when coachMode === 'coach'

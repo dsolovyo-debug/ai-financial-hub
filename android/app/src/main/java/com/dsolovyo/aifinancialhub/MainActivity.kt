@@ -27,8 +27,8 @@ import androidx.webkit.WebViewAssetLoader
 /**
  * Financial Hub: the single-file web app from the repo root, bundled in the APK and served
  * from https://appassets.androidplatform.net/assets/www/ by WebViewAssetLoader.
- * The app has no INTERNET permission: everything the user enters stays in this app's WebView
- * storage on the phone. Export/Restore backup go through the system file picker.
+ * Everything the user enters stays in this app's WebView storage on the phone. The only network call
+ * is the opt-in AI Coach (page fetch to the Supabase money-coach function; the page's CSP allows only that host). Export/Restore backup go through the system file picker.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -131,7 +131,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.host == HOST) return false
-                // Any outside link opens in the user's browser; the app itself never goes online.
+                // Any outside link opens in the user's browser (the AI Coach uses fetch, not navigation).
                 if (url.scheme == "https" || url.scheme == "http" || url.scheme == "mailto") {
                     try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: Exception) {}
                 }

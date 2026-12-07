@@ -59,11 +59,12 @@ jobs:
             echo "::warning::No KEYSTORE_BASE64 secret: Play .aab skipped."
           fi
 
-      - name: Check the APK has no INTERNET permission and bundles the web app
+      - name: Check the APK asks only for INTERNET (AI Coach) and bundles the web app
         run: |
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
           $AAPT dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
-          if grep -q "android.permission.INTERNET" perms.txt; then echo "::error::INTERNET permission found"; exit 1; fi
+          EXTRA=$(grep -o "name='[^']*'" perms.txt | grep -v "android.permission.INTERNET" | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          if [ -n "$EXTRA" ]; then echo "::error::unexpected permissions: $EXTRA"; exit 1; fi
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q "assets/www/index.html"
 
       - uses: actions/upload-artifact@v4

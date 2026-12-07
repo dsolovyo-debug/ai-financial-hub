@@ -29,7 +29,12 @@ Owner: Dmitry (GitHub dsolovyo-debug). Part of the AI Collaboration Hub (Google 
 
 ## This repo
 - **Financial Hub**: private money PWA on GitHub Pages plus the same app as an Android WebView app
-  (`com.dsolovyo.aifinancialhub`, no internet permission). Workflows: check-web.yml, build-android.yml.
-- No accounts, no servers, no tracking: don't add network calls or analytics.
+  (`com.dsolovyo.aifinancialhub`). Workflows: check-web.yml, build-android.yml, coach-smoke.yml.
+- No accounts, no tracking, no analytics. The ONLY network call is the opt-in AI Coach (Dmitry 2026-12-07):
+  `index.html` -> Supabase function `money-coach` (supabase/functions/money-coach, project obd2-telemetry,
+  ref clckvuwcxfotwgmcvxfh) -> Google Gemini. It sends the question plus an anonymized monthly summary,
+  only after consent; the server stores only usage counts. Don't add other network calls; the CSP and
+  check_web.py enforce it. The Gemini key is a Supabase function secret, never in this repo or the app.
+- Paid tiers (Pro, AI add-on) stay hidden (`FH_FLAGS.pro = false`) until Google Play Billing is built.
 - Checks: check-web.yml and build-android.yml pass; version bumped in the About popup.
 
