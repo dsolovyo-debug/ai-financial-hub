@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 
 /**
  * Financial Hub: the single-file web app from the repo root, bundled in the APK and served
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var webView: WebView
+    private lateinit var billing: BillingManager
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExport: ByteArray? = null
 
@@ -76,6 +78,21 @@ class MainActivity : AppCompatActivity() {
             val bytes = try { Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT) } catch (e: Exception) { return }
             if (bytes.size > 10_000_000) return
             save(name, bytes, "image.png")
+        }
+
+        @JavascriptInterface
+        fun billingQueryProducts() {
+            billing.queryProducts()
+        }
+
+        @JavascriptInterface
+        fun billingBuy(productId: String, basePlanId: String?, accountId: String) {
+            billing.buy(productId, basePlanId, accountId)
+        }
+
+        @JavascriptInterface
+        fun billingRestore() {
+            billing.restore()
         }
 
         private fun save(name: String, bytes: ByteArray, fallback: String) {
@@ -123,6 +140,12 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = true
         }
         webView.addJavascriptInterface(Bridge(), "AndroidBridge")
+        billing = BillingManager(this) { event, json ->
+            runOnUiThread {
+                val js = "window.__onBilling && window.__onBilling(${JSONObject.quote(event)}, ${JSONObject.quote(json)})"
+                webView.evaluateJavascript(js, null)
+            }
+        }
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
@@ -168,5 +191,10 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
+    }
+
+    override fun onDestroy() {
+        if (::billing.isInitialized) billing.end()
+        super.onDestroy()
     }
 }

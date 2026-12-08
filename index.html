@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://clckvuwcxfotwgmcvxfh.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <meta name="app-version" content="3.5.1" />
-  <meta name="app-build" content="2026-12-07 18:30 ET" />
+  <meta name="app-version" content="3.6.0" />
+  <meta name="app-build" content="2026-12-08 09:35 ET" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1697,54 +1697,24 @@
       renderV32BudgetExtras(); openV32SubAuditModal();
     };
 
-    // 3. Commercial Free vs. Pro Paywall Preview Modal
+    // 3. Google Play Billing Upgrade Modal (hidden until FH_FLAGS.pro = true)
     window.openProModal = function() {
       if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
-      var body =
-        '<div style="display:flex;flex-direction:column;gap:11px;">' +
-          '<div class="stat-box" style="background:linear-gradient(135deg,#0F3D3E,#0F766E);color:#fff;border:none;">' +
-            '<div style="font-size:11px;opacity:0.85;font-weight:700;">100% OFFLINE · ZERO BANK LOGINS</div>' +
-            '<div style="font-size:17px;font-weight:800;margin-top:2px;">Financial Hub Pro</div>' +
-            '<div style="font-size:11.5px;opacity:0.9;margin-top:3px;">All the calm clarity of $100/yr finance apps — without ever handing over your bank passwords.</div>' +
-          '</div>' +
-          '<div style="font-size:12px;display:flex;flex-direction:column;gap:5px;">' +
-            '<div>✅ <strong>Subscription Leak Finder</strong> &amp; annual savings tracker</div>' +
-            '<div>✅ <strong>Unlimited Savings Goals</strong> &amp; 50/30/20 Health Coaching</div>' +
-            '<div>✅ <strong>Smart Bank CSV Auto-Categorizer</strong> &amp; custom rules</div>' +
-            '<div>✅ <strong>Multi-Year Trends</strong> &amp; encrypted offline backups</div>' +
-          '</div>' +
-          '<div class="grid-2">' +
-            '<div class="plan-card"><div style="font-size:11px;font-weight:700;" class="muted">Monthly</div><div style="font-size:18px;font-weight:800;">$3.99</div><div style="font-size:10px;" class="muted">Cancel anytime</div></div>' +
-            '<div class="plan-card best"><div style="font-size:11px;font-weight:800;" class="green">Annual · Save 37%</div><div style="font-size:18px;font-weight:800;">$29.99<span style="font-size:11px;font-weight:600">/yr</span></div><div style="font-size:10px;" class="muted">14-day free trial</div></div>' +
-          '</div>' +
-          '<div class="plan-card" style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><div style="font-size:12px;font-weight:800;">Lifetime Offline Pro</div><div style="font-size:10.5px;" class="muted">Core Pro forever · Optional +$1/mo AI add-on</div></div>' +
-            '<strong style="font-size:15px;">$79.99</strong>' +
-          '</div>' +
-          '<div class="plan-card best" style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><div style="font-size:12px;font-weight:800;">✨ Pro + AI Money Coach</div><div style="font-size:10.5px;" class="muted">+$1/mo · 5 AI questions/day (75/mo) · Anonymized only</div></div>' +
-            '<strong style="font-size:14px;">$4.99/mo · $39.99/yr</strong>' +
-          '</div>' +
-          '<button class="btn btn-primary" onclick="v32ToggleProPreview()">' + (proPreview ? '✓ Pro Preview Active (Tap to Reset)' : 'Start 14-Day Free Trial (Preview)') + '</button>' +
-        '</div>';
-      if (typeof openModal === 'function') openModal('⭐ Upgrade to Financial Hub Pro', body);
+      if (typeof window.v36OpenUpgradeModal === 'function') { window.v36OpenUpgradeModal(); return; }
     };
 
-    window.v32ToggleProPreview = function() {
-      proPreview = !proPreview; sSave(V32_PRO_KEY, proPreview);
-      openProModal();
-    };
-
-    // Hook into Settings modal to add ⭐ Financial Hub Pro button cleanly
+    // Hook into Settings modal to add ⭐ Financial Hub Pro & AI Add-On button cleanly
     var origSettings = window.openSettingsModal;
     if (typeof origSettings === 'function') {
       window.openSettingsModal = function() {
         origSettings();
         var mb = document.getElementById('modalBody');
         if (mb && !document.getElementById('v32ProSettingsBtn')) {
+          var ent = (typeof window.v36GetEntitlements === 'function') ? window.v36GetEntitlements() : null;
+          var label = (ent && ent.pro) ? '⭐ Financial Hub Pro (Active)' : (ent && ent.ai_plus) ? '✨ AI Coach Plus (Active)' : '⭐ Upgrade · AI Coach & Pro';
           var div = document.createElement('div');
           div.style.marginBottom = '10px';
-          div.innerHTML = '<button id="v32ProSettingsBtn" class="btn btn-primary" onclick="openProModal()">⭐ Financial Hub Pro ' + (proPreview ? '(Preview Active)' : '· Free vs. Pro') + '</button>';
+          div.innerHTML = '<button id="v32ProSettingsBtn" class="btn btn-primary" onclick="openProModal()">' + label + '</button>';
           mb.insertBefore(div, mb.firstChild);
         }
       };
@@ -2393,6 +2363,8 @@
       }
     }
     function refreshQuota() { if (hasConsent() && navigator.onLine !== false) callCoach({ quota_only: true }).catch(function() {}); }
+    window.v35RefreshQuota = refreshQuota;
+    window.fhInstallId = installId;
 
     window.v34ShowPayloadModal = function(fromConsent) {
       var p = buildAnonymizedPayload();
@@ -2481,7 +2453,11 @@
         if (r.status === 200 && r.j.answer) appendCoachBubble('ai', String(r.j.answer).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[*-]\s+/gm, '• '));
         else {
           if (r.j && r.j.error === 'consent_required') { try { localStorage.removeItem(CONSENT_KEY); } catch (e) {} lastQuota = null; renderQuotaBar(); }
-          appendCoachBubble('ai', ERRORS[r.j && r.j.error] || (r.j && r.j.message) || 'The AI Coach couldn\'t answer right now. Try again in a minute.');
+          var errMsg = ERRORS[r.j && r.j.error] || (r.j && r.j.message) || 'The AI Coach couldn\'t answer right now. Try again in a minute.';
+          if ((r.j && (r.j.error === 'daily_limit' || r.j.error === 'monthly_limit')) && window.FH_FLAGS && window.FH_FLAGS.pro) {
+            errMsg += ' Tap Upgrade in Settings for AI Coach Plus (20/day, 150/mo).';
+          }
+          appendCoachBubble('ai', errMsg);
         }
       } catch (e) {
         if (thinking) thinking.remove();
@@ -2507,6 +2483,238 @@
     }
 
     renderQuotaBar();
+  })();
+  </script>
+
+  <script>
+  // === Financial Hub v3.6.0: Google Play Billing + Supabase fh-billing Bridge ===
+  // Stays dormant while FH_FLAGS.pro === false (0 network calls on load).
+  // Once Play Console SKUs (ai_addon, pro, founder_lifetime) are live and FH_FLAGS.pro is flipped true,
+  // AndroidBridge.billing* handles Play checkout/restore and fh-billing verifies tokens server-side.
+  (function() {
+    var BILLING_URL = 'https://clckvuwcxfotwgmcvxfh.supabase.co/functions/v1/fh-billing';
+    var BILLING_KEY = 'sb_publishable_XvALcKIGiNFTZ8GINGCB7Q_3q6DJzOv';
+    var ENT_KEY = 'fh_entitlements_v1';
+    var playProducts = {};
+    var billingBusy = false;
+    var modalOpen = false;
+
+    function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(function() { t.classList.remove('show'); }, 2600); }
+    }
+    function loadEnt() { try { return JSON.parse(localStorage.getItem(ENT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function saveEnt(e) { try { localStorage.setItem(ENT_KEY, JSON.stringify(e || {})); } catch (err) {} }
+    function getInstallId() { return typeof window.fhInstallId === 'function' ? window.fhInstallId() : ''; }
+    function hasAndroidBilling() { return !!(window.AndroidBridge && typeof AndroidBridge.billingBuy === 'function'); }
+
+    window.v36GetEntitlements = loadEnt;
+
+    function formatPlayPrice(productId, basePlanId, fallback) {
+      var p = playProducts[productId];
+      if (!p) return fallback;
+      if (p.type === 'inapp' && p.price) return p.price;
+      if (Array.isArray(p.offers)) {
+        var match = p.offers.find(function(o) { return !basePlanId || o.basePlanId === basePlanId; });
+        if (match && Array.isArray(match.phases) && match.phases.length) {
+          var paid = match.phases[match.phases.length - 1];
+          if (paid && paid.price) return paid.price;
+        }
+      }
+      return fallback;
+    }
+
+    async function callBilling(payload) {
+      var res = await fetch(BILLING_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: BILLING_KEY, Authorization: 'Bearer ' + BILLING_KEY },
+        body: JSON.stringify(Object.assign({ install_id: getInstallId() }, payload))
+      });
+      var j = {}; try { j = await res.json(); } catch (e) {}
+      return { status: res.status, j: j };
+    }
+
+    window.v36RefreshEntitlements = async function() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro) || navigator.onLine === false) return loadEnt();
+      try {
+        var r = await callBilling({ action: 'status' });
+        if (r.status === 200 && r.j) {
+          saveEnt(r.j);
+          if (typeof window.v35RefreshQuota === 'function') window.v35RefreshQuota();
+          if (modalOpen) renderUpgradeModal();
+          return r.j;
+        }
+      } catch (e) {}
+      return loadEnt();
+    };
+
+    function renderUpgradeModal() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
+      var ent = loadEnt();
+      var onAndroid = hasAndroidBilling();
+      var pAddon = formatPlayPrice('ai_addon', 'monthly', '$1.99/mo');
+      var pProMo = formatPlayPrice('pro', 'monthly', '$3.99/mo');
+      var pProYr = formatPlayPrice('pro', 'yearly', '$29.99/yr');
+      var pLife = formatPlayPrice('founder_lifetime', null, '$79.99');
+      var showFounder = !ent.founder || ent.founder.available !== false;
+
+      var statusBanner = '';
+      if (ent.pro || ent.ai_plus) {
+        var parts = [];
+        if (ent.pro) parts.push('Financial Hub Pro' + (ent.pro_source === 'founder_lifetime' ? ' (Lifetime)' : ''));
+        if (ent.ai_plus) parts.push('AI Coach Plus (20/day, 150/mo)');
+        statusBanner = '<div class="stat-box" style="background:var(--green-soft);border-color:var(--green);font-size:12px;"><strong>✓ Active on this device:</strong> ' + escH(parts.join(' + ')) + '</div>';
+      }
+
+      var buyBtn = function(label, prod, plan, primary) {
+        if (!onAndroid) return '';
+        var planArg = plan ? "'" + escH(plan) + "'" : 'null';
+        return '<button class="btn ' + (primary ? 'btn-primary' : 'btn-soft') + '" style="margin-top:6px;padding:8px 10px;font-size:12px;" ' +
+          (billingBusy ? 'disabled ' : '') +
+          'onclick="v36Buy(\'' + escH(prod) + '\',' + planArg + ')">' + escH(label) + '</button>';
+      };
+
+      var body =
+        '<div style="display:flex;flex-direction:column;gap:11px;">' +
+          '<div class="stat-box" style="background:linear-gradient(135deg,#0F3D3E,#0F766E);color:#fff;border:none;">' +
+            '<div style="font-size:11px;opacity:0.85;font-weight:700;">PRIVATE BY DESIGN · ZERO BANK LOGINS</div>' +
+            '<div style="font-size:17px;font-weight:800;margin-top:2px;">Financial Hub Pro &amp; AI Coach</div>' +
+            '<div style="font-size:11.5px;opacity:0.9;margin-top:3px;">Core budgeting stays free on your phone. Upgrade for higher AI Coach limits or full Pro.</div>' +
+          '</div>' +
+          statusBanner +
+          '<div class="plan-card best" style="display:flex;flex-direction:column;gap:4px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div><div style="font-size:12.5px;font-weight:800;">✨ AI Coach Plus Add-On</div><div style="font-size:10.5px;" class="muted">20 AI questions/day · 150/month · Anonymized summary only</div></div>' +
+              '<strong style="font-size:14px;">' + escH(pAddon) + '</strong>' +
+            '</div>' +
+            buyBtn(ent.ai_plus ? 'Manage / Renew AI Coach Plus' : 'Get AI Coach Plus', 'ai_addon', 'monthly', true) +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="plan-card"><div style="font-size:11px;font-weight:700;" class="muted">Pro + AI · Monthly</div><div style="font-size:17px;font-weight:800;">' + escH(pProMo) + '</div><div style="font-size:10px;" class="muted">All Pro + AI Coach Plus</div>' +
+              buyBtn('Choose Monthly', 'pro', 'monthly', false) +
+            '</div>' +
+            '<div class="plan-card best"><div style="font-size:11px;font-weight:800;" class="green">Pro + AI · Yearly</div><div style="font-size:17px;font-weight:800;">' + escH(pProYr) + '</div><div style="font-size:10px;" class="muted">14-day free trial</div>' +
+              buyBtn('Start Yearly Trial', 'pro', 'yearly', true) +
+            '</div>' +
+          '</div>' +
+          (showFounder ? (
+            '<div class="plan-card" style="display:flex;flex-direction:column;gap:4px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<div><div style="font-size:12px;font-weight:800;">Founder Lifetime Pro</div><div style="font-size:10.5px;" class="muted">One-time purchase · Offline Pro features forever</div></div>' +
+                '<strong style="font-size:15px;">' + escH(pLife) + '</strong>' +
+              '</div>' +
+              buyBtn('Unlock Lifetime Pro', 'founder_lifetime', null, false) +
+            '</div>'
+          ) : '') +
+          (onAndroid
+            ? '<button class="btn btn-soft" onclick="v36RestorePurchases()"' + (billingBusy ? ' disabled' : '') + '>Restore Google Play Purchases</button>'
+            : '<div class="stat-box" style="font-size:11.5px;">Purchases and subscriptions are handled securely through Google Play in the Financial Hub Android app.</div>') +
+        '</div>';
+
+      if (typeof openModal === 'function') openModal('⭐ Upgrade Financial Hub', body);
+    }
+
+    window.v36OpenUpgradeModal = function() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
+      modalOpen = true;
+      renderUpgradeModal();
+      if (hasAndroidBilling() && typeof AndroidBridge.billingQueryProducts === 'function') {
+        try { AndroidBridge.billingQueryProducts(); } catch (e) {}
+      }
+      window.v36RefreshEntitlements();
+    };
+
+    var origCloseModal = window.closeModal;
+    if (typeof origCloseModal === 'function') {
+      window.closeModal = function() { modalOpen = false; origCloseModal(); };
+    }
+
+    window.v36Buy = function(productId, basePlanId) {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
+      if (!hasAndroidBilling()) { showToast('Purchases require the Google Play Android app'); return; }
+      if (billingBusy) return;
+      billingBusy = true;
+      if (modalOpen) renderUpgradeModal();
+      try {
+        AndroidBridge.billingBuy(String(productId), basePlanId ? String(basePlanId) : '', getInstallId());
+      } catch (e) {
+        billingBusy = false;
+        showToast('Could not start Google Play checkout');
+        if (modalOpen) renderUpgradeModal();
+      }
+    };
+
+    window.v36RestorePurchases = function() {
+      if (!(window.FH_FLAGS && window.FH_FLAGS.pro)) return;
+      if (!hasAndroidBilling()) { showToast('Restore requires the Google Play Android app'); return; }
+      if (billingBusy) return;
+      billingBusy = true;
+      showToast('Checking Google Play purchases…');
+      try { AndroidBridge.billingRestore(); } catch (e) { billingBusy = false; showToast('Could not check purchases'); }
+    };
+
+    window.__onBilling = async function(event, rawJson) {
+      var data = {};
+      try { data = JSON.parse(rawJson || '{}'); } catch (e) {}
+      if (event === 'products' && Array.isArray(data)) {
+        data.forEach(function(p) { if (p && p.productId) playProducts[p.productId] = p; });
+        if (modalOpen) renderUpgradeModal();
+        return;
+      }
+      if (event === 'cancelled') {
+        billingBusy = false;
+        showToast('Purchase cancelled');
+        if (modalOpen) renderUpgradeModal();
+        return;
+      }
+      if (event === 'error') {
+        billingBusy = false;
+        showToast('Billing error: ' + String(data.message || data.stage || 'please try again').slice(0, 80));
+        if (modalOpen) renderUpgradeModal();
+        return;
+      }
+      if (event === 'purchases') {
+        var items = Array.isArray(data.items) ? data.items : [];
+        var restored = !!data.restored;
+        var verifiedAny = false;
+        var pendingAny = false;
+        var lastErr = '';
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (!it || !it.productId || !it.purchaseToken) continue;
+          if (it.state !== 'purchased') { pendingAny = true; continue; }
+          try {
+            var r = await callBilling({
+              action: 'verify',
+              product_id: it.productId,
+              purchase_token: it.purchaseToken,
+              relink: restored
+            });
+            if (r.status === 200 && r.j) {
+              saveEnt(r.j);
+              verifiedAny = true;
+            } else {
+              lastErr = (r.j && (r.j.message || r.j.error)) || ('HTTP ' + r.status);
+            }
+          } catch (e) {
+            lastErr = 'network error';
+          }
+        }
+        billingBusy = false;
+        if (verifiedAny) {
+          if (typeof window.v35RefreshQuota === 'function') window.v35RefreshQuota();
+          showToast(restored ? 'Purchases restored!' : 'Purchase verified! Thank you.');
+        } else if (pendingAny) {
+          showToast('Purchase is pending in Google Play.');
+        } else if (lastErr) {
+          showToast('Could not verify purchase: ' + String(lastErr).slice(0, 70));
+        } else if (restored) {
+          showToast('No active Google Play purchases found.');
+        }
+        if (modalOpen) renderUpgradeModal();
+      }
+    };
   })();
   </script>
 

@@ -24,7 +24,7 @@ android {
         targetSdk = 36  // Google Play: new apps must target Android 16 (API 36) since 2026-08-31
         // CI passes -PciVersionCode / -PciVersionName so every build installs as an update.
         versionCode = (project.findProperty("ciVersionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("ciVersionName") as String?) ?: "3.5.0"
+        versionName = (project.findProperty("ciVersionName") as String?) ?: "3.6.0"
     }
 
     sourceSets["main"].assets.srcDir(webOut)
@@ -70,4 +70,5 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
 }
