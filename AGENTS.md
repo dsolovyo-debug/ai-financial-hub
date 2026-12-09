@@ -35,6 +35,10 @@ Owner: Dmitry (GitHub dsolovyo-debug). Part of the AI Collaboration Hub (Google 
   ref clckvuwcxfotwgmcvxfh) -> Google Gemini. It sends the question plus an anonymized monthly summary,
   only after consent; the server stores only usage counts. Don't add other network calls; the CSP and
   check_web.py enforce it. The Gemini key is a Supabase function secret, never in this repo or the app.
-- Paid tiers (Pro, AI add-on) stay hidden (`FH_FLAGS.pro = false`) until Google Play Billing is built.
+- Second call, dormant (v3.6.0, 2026-12-08): Play Billing verification `index.html` -> Supabase function
+  `fh-billing` (supabase/functions/fh-billing), same host. It runs only while `FH_FLAGS.pro = true` and the
+  user opens Upgrade, buys or restores; it sends the install id and the Play purchase token, nothing else.
+- Paid tiers (Pro, AI add-on) stay hidden (`FH_FLAGS.pro = false`) until the fh-billing migration and function are
+  deployed, the Play Console products exist and a purchase was tested on Internal testing.
 - Checks: check-web.yml and build-android.yml pass; version bumped in the About popup.
 

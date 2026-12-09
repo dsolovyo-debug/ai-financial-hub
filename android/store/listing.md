@@ -1,7 +1,7 @@
 # Google Play listing - Financial Hub
 
 **App name (30):** Financial Hub
-**Short description (80):** Simple budgets, bills and goals. Private: your data never leaves your phone.
+**Short description (80):** Simple budgets, bills and goals. Private by design; optional AI Coach.
 
 **Full description:**
 Financial Hub shows your month at a glance: how much you have left to spend, what you've earned and spent, your top categories, upcoming bills and savings goals.

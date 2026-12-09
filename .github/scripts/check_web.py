@@ -22,7 +22,7 @@ COACH = "https://clckvuwcxfotwgmcvxfh.supabase.co"
 csp = re.search(r'Content-Security-Policy" content="([^"]+)"', html)
 check(csp is not None and re.search(r"connect-src 'self' " + re.escape(COACH) + r";", csp.group(1)) is not None,
       "CSP connect-src allows only the app itself and the AI Coach server")
-check(set(re.findall(r"fetch\(([^,)]+)", html)) <= {"COACH_URL"}, "the only fetch() is the AI Coach call")
+check(set(re.findall(r"fetch\(([^,)]+)", html)) <= {"COACH_URL", "BILLING_URL"}, "the only fetch() calls are AI Coach and Play Billing")
 check("Content-Security-Policy" in html, "Content-Security-Policy present")
 check("user-scalable=no" not in html, "pinch-zoom allowed")
 check("curMonth()" in html and "monthTrends()" in html, "month-scoped metrics and computed trends")
