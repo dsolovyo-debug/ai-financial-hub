@@ -1,0 +1,35 @@
+name: Publish Play Store Icon
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/store/icon_512.png'
+      - '.github/scripts/publish_play_icon.py'
+      - '.github/workflows/publish-play-icon.yml'
+  workflow_dispatch:
+
+jobs:
+  publish-icon:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Google Play API client
+        run: python -m pip install --no-cache-dir google-api-python-client==2.160.0 google-auth==2.38.0
+
+      - name: Upload 512x512 app icon to Google Play Console
+        if: env.PLAY_SA_JSON != ''
+        run: python .github/scripts/publish_play_icon.py --package com.dsolovyo.aifinancialhub --icon android/store/icon_512.png
+
+      - name: Warn if Play service account secret is missing
+        if: env.PLAY_SA_JSON == ''
+        run: echo "::warning::No Play Console service account secret configured for com.dsolovyo.aifinancialhub; icon upload skipped."
